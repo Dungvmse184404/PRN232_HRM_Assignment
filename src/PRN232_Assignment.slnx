@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Assignment.Application/Assignment.Application.csproj" />
+  <Project Path="Assignment.Domain/Assignment.Domain.csproj" />
+  <Project Path="Assignment.Infrastructure/Assignment.Infrastructure.csproj" />
+  <Project Path="Assignment.WebAPI/Assignment.WebAPI.csproj" />
+</Solution>
