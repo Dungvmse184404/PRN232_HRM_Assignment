@@ -1,0 +1,16 @@
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\bin\Debug\net8.0\Assignment.Identity.Domain.deps.json
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\bin\Debug\net8.0\Assignment.Identity.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\bin\Debug\net8.0\Assignment.Identity.Domain.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\bin\Debug\net8.0\Assignment.BuildingBlocks.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\bin\Debug\net8.0\Assignment.BuildingBlocks.Domain.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.csproj.AssemblyReference.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.AssemblyInfoInputs.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.AssemblyInfo.cs
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.csproj.CoreCompileInputs.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.sourcelink.json
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignme.253CA4E7.Up2Date
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\refint\Assignment.Identity.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\Assignment.Identity.Domain.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\Services\Identity\Assignment.Identity.Domain\obj\Debug\net8.0\ref\Assignment.Identity.Domain.dll

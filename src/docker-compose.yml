@@ -1,0 +1,25 @@
+# Hạ tầng nền cho phát triển cục bộ (database + message broker).
+# Chạy: docker compose up -d
+# Các service .NET tạm thời chạy bằng `dotnet run`; thêm vào đây khi đã có Dockerfile.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: assignment
+      POSTGRES_PASSWORD: assignment
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # Management UI
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

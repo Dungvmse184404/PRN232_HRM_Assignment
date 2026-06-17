@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/Assignment.BuildingBlocks.Domain/Assignment.BuildingBlocks.Domain.csproj" />
+    <Project Path="BuildingBlocks/Assignment.BuildingBlocks.Contracts/Assignment.BuildingBlocks.Contracts.csproj" />
+    <Project Path="BuildingBlocks/Assignment.BuildingBlocks.EventBus/Assignment.BuildingBlocks.EventBus.csproj" />
+  </Folder>
+  <Folder Name="/ApiGateways/">
+    <Project Path="ApiGateways/Assignment.ApiGateway/Assignment.ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/Services/Identity/">
+    <Project Path="Services/Identity/Assignment.Identity.Domain/Assignment.Identity.Domain.csproj" />
+    <Project Path="Services/Identity/Assignment.Identity.Application/Assignment.Identity.Application.csproj" />
+    <Project Path="Services/Identity/Assignment.Identity.Infrastructure/Assignment.Identity.Infrastructure.csproj" />
+    <Project Path="Services/Identity/Assignment.Identity.API/Assignment.Identity.API.csproj" />
+  </Folder>
+  <Folder Name="/Services/Catalog/">
+    <Project Path="Services/Catalog/Assignment.Catalog.Domain/Assignment.Catalog.Domain.csproj" />
+    <Project Path="Services/Catalog/Assignment.Catalog.Application/Assignment.Catalog.Application.csproj" />
+    <Project Path="Services/Catalog/Assignment.Catalog.Infrastructure/Assignment.Catalog.Infrastructure.csproj" />
+    <Project Path="Services/Catalog/Assignment.Catalog.API/Assignment.Catalog.API.csproj" />
+  </Folder>
+</Solution>

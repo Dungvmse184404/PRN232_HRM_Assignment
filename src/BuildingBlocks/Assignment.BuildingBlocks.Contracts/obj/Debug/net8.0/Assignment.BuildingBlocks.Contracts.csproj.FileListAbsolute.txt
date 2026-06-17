@@ -1,0 +1,12 @@
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\bin\Debug\net8.0\Assignment.BuildingBlocks.Contracts.deps.json
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\bin\Debug\net8.0\Assignment.BuildingBlocks.Contracts.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\bin\Debug\net8.0\Assignment.BuildingBlocks.Contracts.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.AssemblyInfoInputs.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.AssemblyInfo.cs
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.csproj.CoreCompileInputs.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.sourcelink.json
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\refint\Assignment.BuildingBlocks.Contracts.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\Assignment.BuildingBlocks.Contracts.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Contracts\obj\Debug\net8.0\ref\Assignment.BuildingBlocks.Contracts.dll

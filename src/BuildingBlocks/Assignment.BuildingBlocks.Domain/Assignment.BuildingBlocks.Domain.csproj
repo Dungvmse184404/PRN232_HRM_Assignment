@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Assignment.BuildingBlocks.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>

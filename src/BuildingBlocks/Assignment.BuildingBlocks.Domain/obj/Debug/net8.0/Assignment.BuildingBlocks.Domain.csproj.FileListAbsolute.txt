@@ -1,0 +1,12 @@
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\bin\Debug\net8.0\Assignment.BuildingBlocks.Domain.deps.json
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\bin\Debug\net8.0\Assignment.BuildingBlocks.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\bin\Debug\net8.0\Assignment.BuildingBlocks.Domain.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.AssemblyInfoInputs.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.AssemblyInfo.cs
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.csproj.CoreCompileInputs.cache
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.sourcelink.json
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\refint\Assignment.BuildingBlocks.Domain.dll
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\Assignment.BuildingBlocks.Domain.pdb
+D:\Projects\PRN232\PRN232_Assignment\Assignment_BE\src\BuildingBlocks\Assignment.BuildingBlocks.Domain\obj\Debug\net8.0\ref\Assignment.BuildingBlocks.Domain.dll

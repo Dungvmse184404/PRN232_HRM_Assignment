@@ -1,0 +1,185 @@
+{
+  "version": 4,
+  "targets": {
+    "net8.0": {
+      "Assignment.BuildingBlocks.Contracts/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/Assignment.BuildingBlocks.Contracts.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Assignment.BuildingBlocks.Contracts.dll": {}
+        }
+      },
+      "Assignment.BuildingBlocks.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/Assignment.BuildingBlocks.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Assignment.BuildingBlocks.Domain.dll": {}
+        }
+      },
+      "Assignment.BuildingBlocks.EventBus/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Assignment.BuildingBlocks.Contracts": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Assignment.BuildingBlocks.EventBus.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Assignment.BuildingBlocks.EventBus.dll": {}
+        }
+      },
+      "Assignment.Catalog.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Assignment.BuildingBlocks.Contracts": "1.0.0",
+          "Assignment.Catalog.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Assignment.Catalog.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Assignment.Catalog.Application.dll": {}
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      },
+      "Assignment.Catalog.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Assignment.BuildingBlocks.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Assignment.Catalog.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Assignment.Catalog.Domain.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Assignment.BuildingBlocks.Contracts/1.0.0": {
+      "type": "project",
+      "path": "../../../BuildingBlocks/Assignment.BuildingBlocks.Contracts/Assignment.BuildingBlocks.Contracts.csproj",
+      "msbuildProject": "../../../BuildingBlocks/Assignment.BuildingBlocks.Contracts/Assignment.BuildingBlocks.Contracts.csproj"
+    },
+    "Assignment.BuildingBlocks.Domain/1.0.0": {
+      "type": "project",
+      "path": "../../../BuildingBlocks/Assignment.BuildingBlocks.Domain/Assignment.BuildingBlocks.Domain.csproj",
+      "msbuildProject": "../../../BuildingBlocks/Assignment.BuildingBlocks.Domain/Assignment.BuildingBlocks.Domain.csproj"
+    },
+    "Assignment.BuildingBlocks.EventBus/1.0.0": {
+      "type": "project",
+      "path": "../../../BuildingBlocks/Assignment.BuildingBlocks.EventBus/Assignment.BuildingBlocks.EventBus.csproj",
+      "msbuildProject": "../../../BuildingBlocks/Assignment.BuildingBlocks.EventBus/Assignment.BuildingBlocks.EventBus.csproj"
+    },
+    "Assignment.Catalog.Application/1.0.0": {
+      "type": "project",
+      "path": "../Assignment.Catalog.Application/Assignment.Catalog.Application.csproj",
+      "msbuildProject": "../Assignment.Catalog.Application/Assignment.Catalog.Application.csproj"
+    },
+    "Assignment.Catalog.Domain/1.0.0": {
+      "type": "project",
+      "path": "../Assignment.Catalog.Domain/Assignment.Catalog.Domain.csproj",
+      "msbuildProject": "../Assignment.Catalog.Domain/Assignment.Catalog.Domain.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0": [
+      "Assignment.BuildingBlocks.EventBus >= 1.0.0",
+      "Assignment.Catalog.Application >= 1.0.0"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\dungv\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\Services\\Catalog\\Assignment.Catalog.Infrastructure\\Assignment.Catalog.Infrastructure.csproj",
+      "projectName": "Assignment.Catalog.Infrastructure",
+      "projectPath": "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\Services\\Catalog\\Assignment.Catalog.Infrastructure\\Assignment.Catalog.Infrastructure.csproj",
+      "packagesPath": "C:\\Users\\dungv\\.nuget\\packages\\",
+      "outputPath": "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\Services\\Catalog\\Assignment.Catalog.Infrastructure\\obj\\",
+      "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
+      "configFilePaths": [
+        "C:\\Users\\dungv\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0"
+      ],
+      "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
+          "projectReferences": {
+            "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\BuildingBlocks\\Assignment.BuildingBlocks.EventBus\\Assignment.BuildingBlocks.EventBus.csproj": {
+              "projectPath": "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\BuildingBlocks\\Assignment.BuildingBlocks.EventBus\\Assignment.BuildingBlocks.EventBus.csproj"
+            },
+            "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\Services\\Catalog\\Assignment.Catalog.Application\\Assignment.Catalog.Application.csproj": {
+              "projectPath": "D:\\Projects\\PRN232\\PRN232_Assignment\\Assignment_BE\\src\\Services\\Catalog\\Assignment.Catalog.Application\\Assignment.Catalog.Application.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      },
+      "SdkAnalysisLevel": "10.0.300"
+    },
+    "frameworks": {
+      "net8.0": {
+        "framework": "net8.0",
+        "targetAlias": "net8.0",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.AspNetCore.App": {
+            "privateAssets": "none"
+          },
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.301/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

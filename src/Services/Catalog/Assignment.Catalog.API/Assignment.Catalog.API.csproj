@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Assignment.Catalog.API</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Assignment.Catalog.Application\Assignment.Catalog.Application.csproj" />
+    <ProjectReference Include="..\Assignment.Catalog.Infrastructure\Assignment.Catalog.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
