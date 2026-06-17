@@ -1,3 +1,10 @@
+**/appsettings.json
+**/appsettings.*.json
+**/secrets.json
+.env
+.env.*
+
+
 # Prerequisites
 *.d
 
