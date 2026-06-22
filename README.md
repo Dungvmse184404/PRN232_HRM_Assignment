@@ -3,8 +3,12 @@
 Hệ thống quản lý (đăng ký, tổ chức) đua ngựa. Backend .NET 8, microservices, Clean Architecture + DDD, chạy local.
 
 > Hướng dẫn chi tiết cho AI (Claude Code): xem [`CLAUDE.md`](./CLAUDE.md).
-> Thiết kế CSDL: `../Documents/HRM_Database_Design_v3.docx` và `../Documents/HRM_ERD.drawio`.
+> Thiết kế CSDL: `docs/design/HRM_Database_Design_v3.docx` và `docs/design/HRM_ERD.drawio`.
 > Quyết định kiến trúc: [`docs/adr/`](./docs/adr).
+
+## Repositories
+- Backend: https://github.com/Dungvmse184404/PRN232_HRM_Assignment.git
+- Frontend: https://github.com/Dungvmse184404/PRN232_HRM_Assignment_FE.git
 
 ## Yêu cầu môi trường
 - .NET 8 SDK
