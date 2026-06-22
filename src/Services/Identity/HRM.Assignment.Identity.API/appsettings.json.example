@@ -1,0 +1,22 @@
+{
+  "//": "TEMPLATE — copy this file to appsettings.json (which is gitignored, so your real credentials never get committed). Two ways to point it at a database:",
+  "//1_docker": "Have Docker? Run `docker compose up -d` in src/ and use the docker-compose Postgres as-is: Username=assignment;Password=assignment.",
+  "//2_native": "No Docker? Use your local PostgreSQL: set Username/Password to your own and pick any Database name (the app creates it on startup).",
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=identity_db;Username=assignment;Password=assignment"
+  },
+  "Jwt": {
+    "Issuer": "hrm.identity",
+    "Audience": "hrm.clients",
+    "SecretKey": "CHANGE_ME_local_dev_secret_at_least_32_chars_long_please",
+    "AccessTokenMinutes": 60,
+    "RefreshTokenDays": 7
+  }
+}

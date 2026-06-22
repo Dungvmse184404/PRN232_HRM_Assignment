@@ -60,3 +60,15 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# ---- .NET build output & IDE (bổ sung) ----
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# AI / personal notes (không commit)
+CLAUDE.local.md
