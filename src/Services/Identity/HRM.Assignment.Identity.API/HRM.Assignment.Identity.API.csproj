@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Identity.API</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.Assignment.Identity.Application\HRM.Assignment.Identity.Application.csproj" />
+    <ProjectReference Include="..\HRM.Assignment.Identity.Infrastructure\HRM.Assignment.Identity.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

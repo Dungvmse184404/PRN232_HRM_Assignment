@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/HRM.Assignment.BuildingBlocks.Domain/HRM.Assignment.BuildingBlocks.Domain.csproj" />
+    <Project Path="BuildingBlocks/HRM.Assignment.BuildingBlocks.Contracts/HRM.Assignment.BuildingBlocks.Contracts.csproj" />
+    <Project Path="BuildingBlocks/HRM.Assignment.BuildingBlocks.EventBus/HRM.Assignment.BuildingBlocks.EventBus.csproj" />
+  </Folder>
+  <Folder Name="/ApiGateways/">
+    <Project Path="ApiGateways/HRM.Assignment.ApiGateway/HRM.Assignment.ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/Services/Identity/">
+    <Project Path="Services/Identity/HRM.Assignment.Identity.Domain/HRM.Assignment.Identity.Domain.csproj" />
+    <Project Path="Services/Identity/HRM.Assignment.Identity.Application/HRM.Assignment.Identity.Application.csproj" />
+    <Project Path="Services/Identity/HRM.Assignment.Identity.Infrastructure/HRM.Assignment.Identity.Infrastructure.csproj" />
+    <Project Path="Services/Identity/HRM.Assignment.Identity.API/HRM.Assignment.Identity.API.csproj" />
+  </Folder>
+  <Folder Name="/Services/Catalog/">
+    <Project Path="Services/Catalog/HRM.Assignment.Catalog.Domain/HRM.Assignment.Catalog.Domain.csproj" />
+    <Project Path="Services/Catalog/HRM.Assignment.Catalog.Application/HRM.Assignment.Catalog.Application.csproj" />
+    <Project Path="Services/Catalog/HRM.Assignment.Catalog.Infrastructure/HRM.Assignment.Catalog.Infrastructure.csproj" />
+    <Project Path="Services/Catalog/HRM.Assignment.Catalog.API/HRM.Assignment.Catalog.API.csproj" />
+  </Folder>
+</Solution>

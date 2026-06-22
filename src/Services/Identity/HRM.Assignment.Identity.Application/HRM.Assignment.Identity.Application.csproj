@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Identity.Application</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Gives the layer access to IServiceCollection/IConfiguration from the
+       shared framework without pulling extra NuGet packages. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.Assignment.Identity.Domain\HRM.Assignment.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.Contracts\HRM.Assignment.BuildingBlocks.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

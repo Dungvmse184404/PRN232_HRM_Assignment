@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Catalog.API</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.Assignment.Catalog.Application\HRM.Assignment.Catalog.Application.csproj" />
+    <ProjectReference Include="..\HRM.Assignment.Catalog.Infrastructure\HRM.Assignment.Catalog.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
