@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Racing.Domain</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.Domain\HRM.Assignment.BuildingBlocks.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

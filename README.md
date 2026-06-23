@@ -13,22 +13,23 @@ Hệ thống quản lý (đăng ký, tổ chức) đua ngựa. Backend .NET 8, m
 ## Yêu cầu môi trường
 - .NET 8 SDK
 - PostgreSQL (mỗi service 1 database riêng)
-- Apache Kafka (message broker giữa các service)
-- Docker / Docker Compose (khuyến nghị để chạy Postgres + Kafka local)
+- RabbitMQ (message broker giữa các service, dùng qua MassTransit)
+- Docker / Docker Compose (khuyến nghị để chạy Postgres + RabbitMQ local)
 
 ## Cấu trúc
 ```
 src/
 ├─ BuildingBlocks/      # Domain base, Contracts, EventBus (dùng chung)
 ├─ Services/
-│  ├─ Identity/         # Tài khoản, role, đăng nhập (FR-01..05)
-│  └─ Catalog/          # = Racing core: giải/cuộc đua/đăng ký/kết quả (FR-09..32)
+│  ├─ Identity/         # Tài khoản, role, đăng nhập (FR-01..05) — đã hiện thực
+│  ├─ Horse/            # Hồ sơ ngựa, giấy tờ (FR-06..08) — đã hiện thực
+│  └─ Racing/           # Giải/cuộc đua/đăng ký/kết quả/thưởng (FR-09..32) — scaffold
 ├─ ApiGateways/         # Cổng API
 └─ HRM.Assignment.Microservices.slnx
 ```
 Mỗi service gồm 4 project: `.API`, `.Application`, `.Domain`, `.Infrastructure`. Root namespace: `HRM.Assignment.*`.
 
-> Ghi chú: các service Horse và Prediction trong thiết kế chưa scaffold; `Catalog` đang đóng vai Racing core.
+> Ghi chú: `Identity` và `Horse` đã hiện thực đầy đủ; `Racing` mới ở mức scaffold (vừa đổi tên từ `Catalog` cho khớp thiết kế); `Prediction` chưa scaffold.
 
 ## Build & chạy
 ```bash
@@ -52,7 +53,7 @@ dotnet ef database update \
 ```
 
 ## Nguyên tắc cốt lõi
-- Database-per-service; **không FK xuyên service**, tham chiếu chéo bằng `Guid`, đồng bộ qua Kafka.
+- Database-per-service; **không FK xuyên service**, tham chiếu chéo bằng `Guid`, đồng bộ qua RabbitMQ.
 - Soft delete bằng `is_active`; role bằng bitmask `[Flags]` trên `users.roles`.
 - Tài khoản tự đăng ký (Active ngay); Admin chỉ duyệt **đăng ký tham gia cuộc đua**.
 

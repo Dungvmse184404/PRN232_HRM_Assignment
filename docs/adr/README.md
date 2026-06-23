@@ -9,3 +9,4 @@ Quy ước: file đặt tên `NNNN-tieu-de.md`, status = Proposed / Accepted / S
 - [0002 — Gán role bằng bitmask](./0002-role-bitmask.md)
 - [0003 — Không phê duyệt tài khoản](./0003-no-account-approval.md)
 - [0004 — Soft delete bằng is_active](./0004-soft-delete-is-active.md)
+- [0005 — RabbitMQ (MassTransit) thay cho Kafka](./0005-rabbitmq-thay-cho-kafka.md)

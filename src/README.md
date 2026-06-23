@@ -25,7 +25,8 @@ src/
     │   ├── Assignment.Identity.Application/     # Features (feature-sliced), Mappings, Common, DependencyInjection
     │   ├── Assignment.Identity.Infrastructure/  # Persistence (DbContext, Repositories, Migrations, Seeding), ExternalServices
     │   └── Assignment.Identity.API/             # Controllers, Middleware, Program.cs
-    └── Catalog/                                 # ... cùng cấu trúc 4 layer
+    ├── Horse/                                   # ... cùng cấu trúc 4 layer (FR-06..08)
+    └── Racing/                                  # ... cùng cấu trúc 4 layer (FR-09..32, scaffold)
 ```
 
 ### Luật phụ thuộc (dependency rule) trong mỗi service
@@ -41,15 +42,17 @@ Domain không phụ thuộc gì ngoài `BuildingBlocks.Domain`. Mọi mũi tên 
 |---------------------|------|-------|
 | ApiGateway          | 5000 | 7000  |
 | Identity.API        | 5001 | 7001  |
-| Catalog.API         | 5002 | 7002  |
+| Racing.API          | 5002 | 7002  |
+| Horse.API           | 5003 | 7003  |
 
-Healthcheck: `GET /api/identity/health`, `GET /api/catalog/health`.
+Healthcheck: `GET /api/identity/health`, `GET /api/horse/health`, `GET /api/racing/health`.
 
 ## Chạy thử
 ```bash
-dotnet build Assignment.Microservices.slnx
-dotnet run --project Services/Identity/Assignment.Identity.API
-dotnet run --project Services/Catalog/Assignment.Catalog.API
+dotnet build HRM.Assignment.Microservices.slnx
+dotnet run --project Services/Identity/HRM.Assignment.Identity.API
+dotnet run --project Services/Horse/HRM.Assignment.Horse.API
+dotnet run --project Services/Racing/HRM.Assignment.Racing.API
 ```
 
 ## Thêm một service mới (vd: Ordering)
@@ -58,8 +61,9 @@ dotnet run --project Services/Catalog/Assignment.Catalog.API
 3. Thêm 4 project vào `Assignment.Microservices.slnx`.
 4. Khai báo route mới trong `ApiGateway/appsettings.json`.
 
-## Việc cần làm tiếp (chưa cài để giữ scaffold không phụ thuộc package)
+## Việc cần làm tiếp
 - **Gateway**: `dotnet add package Yarp.ReverseProxy`, bật phần code/config đã comment.
-- **Persistence**: thêm EF Core (`Microsoft.EntityFrameworkCore` + provider, vd Npgsql) trong từng Infrastructure.
-- **CQRS/Validation**: MediatR + FluentValidation trong từng Application.
-- **Message bus**: MassTransit + RabbitMQ để hiện thực `IEventBus`.
+- **Message bus (RabbitMQ)**: hiện `IEventBus` mới có `LoggingEventBus` (chỉ ghi log, CHƯA publish thật). Cần hiện thực bằng **RabbitMQ** qua **MassTransit** (`MassTransit.RabbitMQ`) — broker đã chọn (xem ADR-0005, đổi từ Kafka để giảm workload).
+- **Racing service**: mới ở mức scaffold; cần build domain/CQRS/EF như Identity & Horse, và subscribe các event `HorseRegistered`/`HorseDeleted`, `UserRegistered`…
+
+> Identity & Horse đã hiện thực đầy đủ (EF Core + Npgsql, MediatR + FluentValidation, JWT).

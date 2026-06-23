@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Racing.API</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.Assignment.Racing.Application\HRM.Assignment.Racing.Application.csproj" />
+    <ProjectReference Include="..\HRM.Assignment.Racing.Infrastructure\HRM.Assignment.Racing.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

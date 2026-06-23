@@ -14,4 +14,16 @@
     <Project Path="Services/Identity/HRM.Assignment.Identity.Domain/HRM.Assignment.Identity.Domain.csproj" />
     <Project Path="Services/Identity/HRM.Assignment.Identity.Infrastructure/HRM.Assignment.Identity.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Services/Horse/">
+    <Project Path="Services/Horse/HRM.Assignment.Horse.API/HRM.Assignment.Horse.API.csproj" />
+    <Project Path="Services/Horse/HRM.Assignment.Horse.Application/HRM.Assignment.Horse.Application.csproj" />
+    <Project Path="Services/Horse/HRM.Assignment.Horse.Domain/HRM.Assignment.Horse.Domain.csproj" />
+    <Project Path="Services/Horse/HRM.Assignment.Horse.Infrastructure/HRM.Assignment.Horse.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/Racing/">
+    <Project Path="Services/Racing/HRM.Assignment.Racing.API/HRM.Assignment.Racing.API.csproj" />
+    <Project Path="Services/Racing/HRM.Assignment.Racing.Application/HRM.Assignment.Racing.Application.csproj" />
+    <Project Path="Services/Racing/HRM.Assignment.Racing.Domain/HRM.Assignment.Racing.Domain.csproj" />
+    <Project Path="Services/Racing/HRM.Assignment.Racing.Infrastructure/HRM.Assignment.Racing.Infrastructure.csproj" />
+  </Folder>
 </Solution>

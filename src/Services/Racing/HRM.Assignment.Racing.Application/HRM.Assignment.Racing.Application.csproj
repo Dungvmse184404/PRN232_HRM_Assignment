@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Racing.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.Assignment.Racing.Domain\HRM.Assignment.Racing.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.Contracts\HRM.Assignment.BuildingBlocks.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
