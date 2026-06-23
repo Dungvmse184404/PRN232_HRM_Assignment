@@ -49,11 +49,14 @@ Healthcheck: `GET /api/identity/health`, `GET /api/horse/health`, `GET /api/raci
 
 ## Chạy thử
 ```bash
+docker compose up -d                                                 # Postgres + RabbitMQ
 dotnet build HRM.Assignment.Microservices.slnx
-dotnet run --project Services/Identity/HRM.Assignment.Identity.API
-dotnet run --project Services/Horse/HRM.Assignment.Horse.API
-dotnet run --project Services/Racing/HRM.Assignment.Racing.API
+dotnet run --project Services/Identity/HRM.Assignment.Identity.API    # :5001
+dotnet run --project Services/Horse/HRM.Assignment.Horse.API          # :5003
+dotnet run --project Services/Racing/HRM.Assignment.Racing.API        # :5002
+dotnet run --project ApiGateways/HRM.Assignment.ApiGateway            # :5000 (gom các service)
 ```
+> Hướng dẫn chạy đầy đủ (cấu hình appsettings, frontend, tài khoản admin): xem [`../README.md`](../README.md).
 
 ## Thêm một service mới (vd: Ordering)
 1. Copy thư mục `Services/Identity` thành `Services/Ordering`.

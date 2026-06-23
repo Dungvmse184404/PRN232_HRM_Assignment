@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>HRM.Assignment.Prediction.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.Assignment.Prediction.Domain\HRM.Assignment.Prediction.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.Contracts\HRM.Assignment.BuildingBlocks.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

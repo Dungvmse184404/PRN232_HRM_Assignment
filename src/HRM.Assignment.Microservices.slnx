@@ -26,4 +26,10 @@
     <Project Path="Services/Racing/HRM.Assignment.Racing.Domain/HRM.Assignment.Racing.Domain.csproj" />
     <Project Path="Services/Racing/HRM.Assignment.Racing.Infrastructure/HRM.Assignment.Racing.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Services/Prediction/">
+    <Project Path="Services/Prediction/HRM.Assignment.Prediction.API/HRM.Assignment.Prediction.API.csproj" />
+    <Project Path="Services/Prediction/HRM.Assignment.Prediction.Application/HRM.Assignment.Prediction.Application.csproj" />
+    <Project Path="Services/Prediction/HRM.Assignment.Prediction.Domain/HRM.Assignment.Prediction.Domain.csproj" />
+    <Project Path="Services/Prediction/HRM.Assignment.Prediction.Infrastructure/HRM.Assignment.Prediction.Infrastructure.csproj" />
+  </Folder>
 </Solution>

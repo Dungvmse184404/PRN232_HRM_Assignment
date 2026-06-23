@@ -1,5 +1,6 @@
 using HRM.Assignment.Racing.Application;
 using HRM.Assignment.Racing.Infrastructure;
+using HRM.Assignment.Racing.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,5 +14,8 @@ builder.Services.AddEndpointsApiExplorer();
 var app = builder.Build();
 
 app.MapControllers();
+
+// Apply migrations at startup (creates racing_db if needed).
+await RacingDbInitializer.InitializeAsync(app.Services);
 
 app.Run();

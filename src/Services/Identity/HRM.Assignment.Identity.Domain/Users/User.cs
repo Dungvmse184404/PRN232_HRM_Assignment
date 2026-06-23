@@ -10,7 +10,7 @@ namespace HRM.Assignment.Identity.Domain.Users;
 /// (ADR-0003); roles are stored as a bitmask (ADR-0002); deletion is a
 /// soft delete via <see cref="IsActive"/> (ADR-0004).
 /// </summary>
-public sealed class User : AggregateRoot<Guid>
+public sealed class User : AuditableAggregateRoot<Guid>, ISoftDeletable
 {
     private readonly List<RefreshToken> _refreshTokens = new();
 
@@ -21,8 +21,6 @@ public sealed class User : AggregateRoot<Guid>
     public Role Roles { get; private set; }
     public UserStatus Status { get; private set; }
     public bool IsActive { get; private set; }
-    public DateTime CreatedAtUtc { get; private set; }
-    public DateTime? UpdatedAtUtc { get; private set; }
 
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens.AsReadOnly();
 
@@ -39,7 +37,6 @@ public sealed class User : AggregateRoot<Guid>
         Roles = roles;
         Status = UserStatus.Active;
         IsActive = true;
-        CreatedAtUtc = DateTime.UtcNow;
     }
 
     /// <summary>
@@ -64,7 +61,7 @@ public sealed class User : AggregateRoot<Guid>
             return;
 
         Status = UserStatus.Locked;
-        Touch();
+        MarkUpdated();
         RevokeAllRefreshTokens();
         RaiseDomainEvent(new UserLockedDomainEvent(Id));
     }
@@ -76,7 +73,7 @@ public sealed class User : AggregateRoot<Guid>
             return;
 
         Status = UserStatus.Active;
-        Touch();
+        MarkUpdated();
     }
 
     /// <summary>Soft-deletes the account (ADR-0004); login queries exclude it.</summary>
@@ -86,7 +83,7 @@ public sealed class User : AggregateRoot<Guid>
             return;
 
         IsActive = false;
-        Touch();
+        MarkUpdated();
         RevokeAllRefreshTokens();
     }
 
@@ -97,7 +94,7 @@ public sealed class User : AggregateRoot<Guid>
             return;
 
         Roles = roles;
-        Touch();
+        MarkUpdated();
         RaiseDomainEvent(new UserRoleAssignedDomainEvent(Id, roles));
     }
 
@@ -115,6 +112,4 @@ public sealed class User : AggregateRoot<Guid>
         foreach (var token in _refreshTokens.Where(t => t.IsActive))
             token.Revoke();
     }
-
-    private void Touch() => UpdatedAtUtc = DateTime.UtcNow;
 }

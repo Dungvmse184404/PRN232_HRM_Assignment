@@ -1,3 +1,5 @@
+using HRM.Assignment.Racing.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -5,15 +7,16 @@ namespace HRM.Assignment.Racing.Infrastructure;
 
 /// <summary>
 /// Composition root for the Infrastructure layer of the Racing service.
-/// Register the DbContext, repositories, the message-bus implementation and
-/// external service clients here.
+/// (For now: the EF Core DbContext. Repositories / message bus are added
+/// when the Application/CQRS layer is built.)
 /// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // TODO: services.AddDbContext<RacingDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("Default")));
-        // TODO: register repositories and IEventBus implementation.
+        services.AddDbContext<RacingDbContext>(options =>
+            options.UseNpgsql(configuration.GetConnectionString("Default")));
+
         return services;
     }
 }

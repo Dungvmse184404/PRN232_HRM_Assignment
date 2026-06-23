@@ -9,7 +9,7 @@ namespace HRM.Assignment.Horse.Domain.Horses;
 /// No approval step (ADR-0003); deletion is a soft delete (ADR-0004).
 /// <c>OwnerUserId</c> is a cross-service reference to Identity — no FK.
 /// </summary>
-public sealed class Horse : AggregateRoot<Guid>
+public sealed class Horse : AuditableAggregateRoot<Guid>, ISoftDeletable
 {
     private readonly List<HorseDocument> _documents = new();
 
@@ -23,8 +23,6 @@ public sealed class Horse : AggregateRoot<Guid>
     public decimal? HeightCm { get; private set; }
     public HorseStatus Status { get; private set; }
     public bool IsActive { get; private set; }
-    public DateTime CreatedAtUtc { get; private set; }
-    public DateTime? UpdatedAtUtc { get; private set; }
 
     public IReadOnlyCollection<HorseDocument> Documents => _documents.AsReadOnly();
 
@@ -46,7 +44,6 @@ public sealed class Horse : AggregateRoot<Guid>
         HeightCm = heightCm;
         Status = HorseStatus.Active;
         IsActive = true;
-        CreatedAtUtc = DateTime.UtcNow;
     }
 
     public static Horse Register(
@@ -70,7 +67,7 @@ public sealed class Horse : AggregateRoot<Guid>
         Color = color;
         WeightKg = weightKg;
         HeightCm = heightCm;
-        Touch();
+        MarkUpdated();
     }
 
     public void ChangeStatus(HorseStatus status)
@@ -79,7 +76,7 @@ public sealed class Horse : AggregateRoot<Guid>
             return;
 
         Status = status;
-        Touch();
+        MarkUpdated();
     }
 
     /// <summary>Soft-deletes the horse and notifies Racing to cascade (ADR-0004).</summary>
@@ -89,7 +86,7 @@ public sealed class Horse : AggregateRoot<Guid>
             return;
 
         IsActive = false;
-        Touch();
+        MarkUpdated();
         RaiseDomainEvent(new HorseDeletedDomainEvent(Id, OwnerUserId));
     }
 
@@ -97,7 +94,7 @@ public sealed class Horse : AggregateRoot<Guid>
     {
         var document = new HorseDocument(Guid.NewGuid(), Id, docType, fileUrl);
         _documents.Add(document);
-        Touch();
+        MarkUpdated();
         return document;
     }
 
@@ -108,9 +105,7 @@ public sealed class Horse : AggregateRoot<Guid>
             return false;
 
         _documents.Remove(document);
-        Touch();
+        MarkUpdated();
         return true;
     }
-
-    private void Touch() => UpdatedAtUtc = DateTime.UtcNow;
 }

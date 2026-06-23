@@ -4,11 +4,10 @@
     <RootNamespace>HRM.Assignment.ApiGateway</RootNamespace>
   </PropertyGroup>
 
-  <!--
-    To turn this into a real reverse proxy, add the YARP package:
-        dotnet add package Yarp.ReverseProxy
-    then uncomment the AddReverseProxy()/MapReverseProxy() calls in Program.cs
-    and the "ReverseProxy" section in appsettings.json.
-  -->
+  <!-- Reverse proxy: routes /api/{service}/... to each downstream service.
+       Routing config lives in the "ReverseProxy" section of appsettings.json. -->
+  <ItemGroup>
+    <PackageReference Include="Yarp.ReverseProxy" Version="2.2.0" />
+  </ItemGroup>
 
 </Project>

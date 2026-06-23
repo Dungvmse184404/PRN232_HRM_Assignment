@@ -1,0 +1,13 @@
+{
+  "//": "TEMPLATE — copy to appsettings.json (gitignored). Docker: Username=assignment;Password=assignment. Native: your local Postgres. DB is created on startup.",
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=prediction_db;Username=assignment;Password=assignment"
+  }
+}

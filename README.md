@@ -3,7 +3,7 @@
 Hệ thống quản lý (đăng ký, tổ chức) đua ngựa. Backend .NET 8, microservices, Clean Architecture + DDD, chạy local.
 
 > Hướng dẫn chi tiết cho AI (Claude Code): xem [`CLAUDE.md`](./CLAUDE.md).
-> Thiết kế CSDL: `docs/design/HRM_Database_Design_v3.docx` và `docs/design/HRM_ERD.drawio`.
+> Thiết kế CSDL: [`docs/HRM_Database_Design_v3.docx`](./docs/HRM_Database_Design_v3.docx) và [`docs/HRM_ERD.drawio`](./docs/HRM_ERD.drawio).
 > Quyết định kiến trúc: [`docs/adr/`](./docs/adr).
 
 ## Repositories
@@ -21,24 +21,82 @@ Hệ thống quản lý (đăng ký, tổ chức) đua ngựa. Backend .NET 8, m
 src/
 ├─ BuildingBlocks/      # Domain base, Contracts, EventBus (dùng chung)
 ├─ Services/
-│  ├─ Identity/         # Tài khoản, role, đăng nhập (FR-01..05) — đã hiện thực
-│  ├─ Horse/            # Hồ sơ ngựa, giấy tờ (FR-06..08) — đã hiện thực
-│  └─ Racing/           # Giải/cuộc đua/đăng ký/kết quả/thưởng (FR-09..32) — scaffold
-├─ ApiGateways/         # Cổng API
+│  ├─ Identity/         # Tài khoản, role, đăng nhập (FR-01..05) — đầy đủ (API+CQRS)
+│  ├─ Horse/            # Hồ sơ ngựa, giấy tờ (FR-06..08) — đầy đủ (API+CQRS)
+│  ├─ Racing/           # Giải/cuộc đua/.../thưởng (FR-09..32) — entity+migration (chưa CQRS)
+│  └─ Prediction/       # Dự đoán của khán giả (FR-33..36) — entity+migration (chưa CQRS)
+├─ ApiGateways/         # Cổng API (YARP)
 └─ HRM.Assignment.Microservices.slnx
 ```
 Mỗi service gồm 4 project: `.API`, `.Application`, `.Domain`, `.Infrastructure`. Root namespace: `HRM.Assignment.*`.
 
-> Ghi chú: `Identity` và `Horse` đã hiện thực đầy đủ; `Racing` mới ở mức scaffold (vừa đổi tên từ `Catalog` cho khớp thiết kế); `Prediction` chưa scaffold.
+> Ghi chú: `Identity`/`Horse` đã có đầy đủ API + CQRS; `Racing`/`Prediction` đã có **domain entity + EF Core + migration** (schema DB chạy được), phần Application/CQRS/API sẽ làm tiếp.
 
-## Build & chạy
+## Cổng (port) các thành phần
+| Thành phần      | HTTP | HTTPS | Health |
+|-----------------|------|-------|--------|
+| API Gateway     | 5000 | 7000  | `GET http://localhost:5000/health` |
+| Identity.API    | 5001 | 7001  | `GET /api/identity/health` |
+| Racing.API      | 5002 | 7002  | `GET /api/racing/health` |
+| Horse.API       | 5003 | 7003  | `GET /api/horse/health` |
+| Prediction.API  | 5004 | 7004  | `GET /api/prediction/health` |
+| Frontend        | 5173 | —     | http://localhost:5173 |
+
+Gateway (YARP) gom mọi service về **một origin `http://localhost:5000`**, route theo prefix
+`/api/identity`, `/api/horse`, `/api/racing` sang đúng service.
+
+## Chạy hệ thống (local)
+
+### 1. Hạ tầng — Postgres + RabbitMQ
 ```bash
 cd src
-dotnet restore HRM.Assignment.Microservices.slnx
-dotnet build
+docker compose up -d           # postgres:16 (5432) + rabbitmq:3-management (5672, UI 15672)
+```
+> Không có Docker? Dùng PostgreSQL cài sẵn trên máy và sửa `ConnectionStrings:Default`
+> trong `appsettings.json` của từng service (xem bước 2).
 
-# Chạy một service
-dotnet run --project Services/Identity/HRM.Assignment.Identity.API
+### 2. Cấu hình (mỗi service lần đầu)
+`appsettings.json` **không commit** (gitignore). Mỗi service có file mẫu `appsettings.json.example` —
+copy thành `appsettings.json` rồi chỉnh nếu cần:
+```bash
+# ví dụ cho Identity (làm tương tự cho Horse, Racing, ApiGateway)
+cp Services/Identity/HRM.Assignment.Identity.API/appsettings.json.example \
+   Services/Identity/HRM.Assignment.Identity.API/appsettings.json
+```
+- Mặc định file mẫu trỏ tới Postgres của Docker (`assignment/assignment`).
+- Dùng Postgres native → đổi `Username/Password/Database` trong `appsettings.json`.
+- **Jwt** của Identity và Horse/Racing phải **giống nhau** (Issuer/Audience/SecretKey) để token dùng chung.
+- DB tự tạo + migration tự áp khi service khởi động (không cần `dotnet ef database update`).
+
+### 3. Build
+```bash
+cd src
+dotnet build HRM.Assignment.Microservices.slnx
+```
+
+### 4. Chạy các service (mỗi lệnh một terminal)
+```bash
+cd src
+dotnet run --project Services/Identity/HRM.Assignment.Identity.API   # :5001
+dotnet run --project Services/Horse/HRM.Assignment.Horse.API         # :5003
+dotnet run --project Services/Racing/HRM.Assignment.Racing.API       # :5002  (hiện mới có /health)
+dotnet run --project ApiGateways/HRM.Assignment.ApiGateway           # :5000  (cần các service trên đã chạy)
+```
+> Có thể bỏ qua Gateway khi chỉ test bằng frontend (FE proxy thẳng tới từng service qua Vite).
+> Tài khoản admin seed sẵn: **`admin@hrm.local` / `Admin@123`**.
+
+### 5. Frontend
+```bash
+cd ../HRM_Assignment_FE   # (repo/thư mục FE riêng)
+npm install
+npm run dev               # http://localhost:5173
+```
+
+### Kiểm tra nhanh
+```bash
+curl http://localhost:5000/health                 # gateway
+curl http://localhost:5000/api/identity/health    # qua gateway -> Identity
+curl http://localhost:5000/api/horse/health       # qua gateway -> Horse
 ```
 
 ## EF Core migration (ví dụ Identity)
