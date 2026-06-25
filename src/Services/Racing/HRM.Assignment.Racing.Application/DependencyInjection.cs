@@ -1,18 +1,25 @@
+using System.Reflection;
+using FluentValidation;
+using HRM.Assignment.Racing.Application.Common.Behaviors;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HRM.Assignment.Racing.Application;
 
-/// <summary>
-/// Composition root for the Application layer of the Racing service.
-/// Register feature handlers, validators and mapping profiles here.
-/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // TODO: services.AddMediatR(...);
-        // TODO: services.AddValidatorsFromAssembly(...);
-        // TODO: services.AddAutoMapper(...);
+        var assembly = Assembly.GetExecutingAssembly();
+
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
+
+        services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+
         return services;
     }
 }
