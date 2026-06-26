@@ -1,3 +1,4 @@
+using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Domain.Entries;
 using HRM.Assignment.Racing.Domain.Jockeys;
 using HRM.Assignment.Racing.Domain.Officiating;
@@ -11,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HRM.Assignment.Racing.Infrastructure.Persistence;
 
 /// <summary>EF Core context for <c>racing_db</c> (FR-09..32).</summary>
-public sealed class RacingDbContext(DbContextOptions<RacingDbContext> options) : DbContext(options)
+public sealed class RacingDbContext(DbContextOptions<RacingDbContext> options) : DbContext(options), IUnitOfWork
 {
     public DbSet<Tournament> Tournaments => Set<Tournament>();
     public DbSet<TournamentStanding> TournamentStandings => Set<TournamentStanding>();

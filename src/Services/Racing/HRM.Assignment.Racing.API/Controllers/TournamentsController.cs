@@ -1,0 +1,62 @@
+using HRM.Assignment.Racing.API.Common;
+using HRM.Assignment.Racing.API.Contracts;
+using HRM.Assignment.Racing.Application.Features.Tournaments.CreateTournament;
+using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentById;
+using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournaments;
+using HRM.Assignment.Racing.Application.Features.Tournaments.UpdateTournament;
+using HRM.Assignment.Racing.Domain.Enums;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HRM.Assignment.Racing.API.Controllers;
+
+/// <summary>Tournament management (FR-09). Create/update requires Admin role.</summary>
+[ApiController]
+[Route("api/racing/tournaments")]
+public sealed class TournamentsController(ISender sender) : ControllerBase
+{
+    /// <summary>List tournaments — any role may view (FR-11).</summary>
+    [HttpGet]
+    public async Task<IActionResult> GetTournaments(
+        [FromQuery] string? search,
+        [FromQuery] TournamentStatus? status,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetTournamentsQuery(search, status, pageNumber, pageSize), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Get a single tournament by id (FR-11).</summary>
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetTournamentByIdQuery(id), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Admin creates a tournament (FR-09).</summary>
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Create(CreateTournamentRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new CreateTournamentCommand(
+            request.Name, request.Description, request.Location,
+            request.StartDate, request.EndDate), cancellationToken);
+        return result.ToActionResult("Đã tạo giải đấu.");
+    }
+
+    /// <summary>Admin updates a tournament (FR-09).</summary>
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Update(Guid id, UpdateTournamentRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new UpdateTournamentCommand(
+            id, request.Name, request.Description, request.Location,
+            request.StartDate, request.EndDate, request.TotalPrizePool), cancellationToken);
+        return result.ToActionResult("Đã cập nhật giải đấu.");
+    }
+}
