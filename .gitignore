@@ -73,3 +73,6 @@ dkms.conf
 # AI / personal notes (không commit)
 CLAUDE.local.md
 CLAUDE.md
+
+# local docs
+*adr

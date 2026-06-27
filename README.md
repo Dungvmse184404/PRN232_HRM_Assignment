@@ -2,7 +2,6 @@
 
 Hệ thống quản lý (đăng ký, tổ chức) đua ngựa. Backend .NET 8, microservices, Clean Architecture + DDD, chạy local.
 
-> Hướng dẫn chi tiết cho AI (Claude Code): xem [`CLAUDE.md`](./CLAUDE.md).
 > Thiết kế CSDL: [`docs/HRM_Database_Design_v3.docx`](./docs/HRM_Database_Design_v3.docx) và [`docs/HRM_ERD.drawio`](./docs/HRM_ERD.drawio).
 > Quyết định kiến trúc: [`docs/adr/`](./docs/adr).
 
@@ -51,7 +50,11 @@ Gateway (YARP) gom mọi service về **một origin `http://localhost:5000`**, 
 ```bash
 cd src
 docker compose up -d           # postgres:16 (5432) + rabbitmq:3-management (5672, UI 15672)
+docker compose ps              # xem trạng thái container
 ```
+
+**RabbitMQ Management UI:** http://localhost:15672 — đăng nhập **guest / guest** (xem exchange/queue, message, consumer). App kết nối AMQP qua `amqp://guest:guest@localhost:5672`.
+
 > Không có Docker? Dùng PostgreSQL cài sẵn trên máy và sửa `ConnectionStrings:Default`
 > trong `appsettings.json` của từng service (xem bước 2).
 
@@ -97,6 +100,16 @@ npm run dev               # http://localhost:5173
 curl http://localhost:5000/health                 # gateway
 curl http://localhost:5000/api/identity/health    # qua gateway -> Identity
 curl http://localhost:5000/api/horse/health       # qua gateway -> Horse
+```
+
+### Dừng hệ thống
+```bash
+# Service .NET: nhấn Ctrl+C ở từng terminal đang dotnet run
+
+cd src
+docker compose stop            # dừng Postgres + RabbitMQ (giữ container, bật lại nhanh)
+docker compose down            # dừng + xóa container (data vẫn còn trong volume)
+docker compose down -v         # dừng + xóa container + XÓA volume (mất sạch data DB/queue)
 ```
 
 ## EF Core migration (ví dụ Identity)
