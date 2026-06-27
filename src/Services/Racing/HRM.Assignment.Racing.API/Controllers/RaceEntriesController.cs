@@ -1,0 +1,51 @@
+using HRM.Assignment.Racing.API.Common;
+using HRM.Assignment.Racing.API.Contracts;
+using HRM.Assignment.Racing.Application.Features.RaceEntries.ConfirmHorseEntry;
+using HRM.Assignment.Racing.Application.Features.RaceEntries.GetHorseSchedule;
+using HRM.Assignment.Racing.Application.Features.RaceEntries.RegisterHorse;
+using HRM.Assignment.Racing.Domain.Enums;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HRM.Assignment.Racing.API.Controllers;
+
+/// <summary>Horse owner race registration, schedule view & confirmation (FR-13/14/15).</summary>
+[ApiController]
+[Route("api/racing/entries")]
+[Authorize]
+public sealed class RaceEntriesController(ISender sender) : ControllerBase
+{
+    /// <summary>Register a horse for a race (FR-13). Horse Owner only.</summary>
+    [HttpPost]
+    [Authorize(Roles = "HorseOwner")]
+    public async Task<IActionResult> Register(RegisterHorseRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new RegisterHorseCommand(request.RaceId, request.HorseId), cancellationToken);
+        return result.ToActionResult("Đã đăng ký ngựa tham gia cuộc đua.");
+    }
+
+    /// <summary>View race entries / horse schedule (FR-14).</summary>
+    [HttpGet]
+    public async Task<IActionResult> GetEntries(
+        [FromQuery] Guid? raceId,
+        [FromQuery] Guid? horseId,
+        [FromQuery] EntryStatus? status,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetHorseScheduleQuery(horseId, status, pageNumber, pageSize), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Horse Owner confirms their horse's participation (FR-15).</summary>
+    [HttpPost("{id:guid}/confirm")]
+    [Authorize(Roles = "HorseOwner")]
+    public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ConfirmHorseEntryCommand(id), cancellationToken);
+        return result.ToActionResult("Đã xác nhận tham gia.");
+    }
+}

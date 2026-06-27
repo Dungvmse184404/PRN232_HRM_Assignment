@@ -1,21 +1,31 @@
+using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Infrastructure.Persistence;
+using HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HRM.Assignment.Racing.Infrastructure;
 
-/// <summary>
-/// Composition root for the Infrastructure layer of the Racing service.
-/// (For now: the EF Core DbContext. Repositories / message bus are added
-/// when the Application/CQRS layer is built.)
-/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<RacingDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("Default")));
+
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<RacingDbContext>());
+
+        services.AddScoped<ITournamentRepository, TournamentRepository>();
+        services.AddScoped<ITournamentQueries, TournamentQueries>();
+
+        services.AddScoped<IRaceRepository, RaceRepository>();
+        services.AddScoped<IRaceQueries, RaceQueries>();
+
+        services.AddScoped<IRaceEntryRepository, RaceEntryRepository>();
+        services.AddScoped<IRaceEntryQueries, RaceEntryQueries>();
+
+        services.AddScoped<ITrackRepository, TrackRepository>();
 
         return services;
     }

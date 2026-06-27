@@ -33,6 +33,17 @@ public sealed class Tournament : AuditableAggregateRoot<Guid>
         DateOnly startDate, DateOnly endDate, Guid createdBy) =>
         new(Guid.NewGuid(), name, description, location, startDate, endDate, createdBy);
 
+    public void UpdateDetails(string name, string? description, string? location,
+        DateOnly startDate, DateOnly endDate)
+    {
+        Name = name;
+        Description = description;
+        Location = location;
+        StartDate = startDate;
+        EndDate = endDate;
+        MarkUpdated();
+    }
+
     public void ChangeStatus(TournamentStatus status) { Status = status; MarkUpdated(); }
     public void SetPrizePool(decimal? amount) { TotalPrizePool = amount; MarkUpdated(); }
 }

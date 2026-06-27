@@ -6,6 +6,8 @@ namespace HRM.Assignment.Racing.Domain.Races;
 /// <summary>A single race within a tournament, run on a track (FR-10/12).</summary>
 public sealed class Race : AggregateRoot<Guid>
 {
+    private readonly List<RaceRound> _rounds = new();
+
     public Guid TournamentId { get; private set; }
     public Guid TrackId { get; private set; }
     public string Name { get; private set; } = default!;
@@ -16,6 +18,8 @@ public sealed class Race : AggregateRoot<Guid>
     public DateTime? RegistrationDeadline { get; private set; }
     public RaceStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
+
+    public IReadOnlyCollection<RaceRound> Rounds => _rounds.AsReadOnly();
 
     private Race() { }
 
@@ -38,5 +42,20 @@ public sealed class Race : AggregateRoot<Guid>
         DateTime? scheduledEnd, int distanceM, int maxHorses, DateTime? registrationDeadline) =>
         new(Guid.NewGuid(), tournamentId, trackId, name, scheduledStart, scheduledEnd, distanceM, maxHorses, registrationDeadline);
 
+    public void UpdateDetails(string name, DateTime scheduledStart, DateTime? scheduledEnd,
+        int distanceM, int maxHorses, DateTime? registrationDeadline)
+    {
+        Name = name;
+        ScheduledStart = scheduledStart;
+        ScheduledEnd = scheduledEnd;
+        DistanceM = distanceM;
+        MaxHorses = maxHorses;
+        RegistrationDeadline = registrationDeadline;
+    }
+
+    public void AddRound(RaceRound round) => _rounds.Add(round);
+
     public void ChangeStatus(RaceStatus status) => Status = status;
+
+    public void OpenRegistration() => Status = RaceStatus.RegistrationOpen;
 }
