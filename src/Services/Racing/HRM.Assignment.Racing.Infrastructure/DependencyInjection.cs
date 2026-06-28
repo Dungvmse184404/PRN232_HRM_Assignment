@@ -27,6 +27,12 @@ public static class DependencyInjection
 
         services.AddScoped<ITrackRepository, TrackRepository>();
 
+        services.AddScoped<IOfficiatingRepository, OfficiatingRepository>();
+        services.AddScoped<IOfficiatingQueries, OfficiatingQueries>();
+        
+        services.AddScoped<IResultRepository, ResultRepository>();
+        services.AddScoped<IResultQueries, ResultQueries>();
+
         return services;
     }
 }

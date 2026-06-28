@@ -46,7 +46,7 @@ internal sealed class RaceRoundConfiguration : IEntityTypeConfiguration<RaceRoun
         b.Property(x => x.ScheduledTime).HasColumnName("scheduled_time");
         b.Property(x => x.Status).HasColumnName("status").HasConversion<short>().IsRequired();
 
-        b.HasOne<Race>().WithMany().HasForeignKey(x => x.RaceId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne<Race>().WithMany(x => x.Rounds).HasForeignKey(x => x.RaceId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(x => new { x.RaceId, x.RoundNumber }).IsUnique().HasDatabaseName("ux_race_rounds_race_round");
     }
 }
