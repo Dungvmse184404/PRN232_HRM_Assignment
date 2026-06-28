@@ -10,6 +10,7 @@ public interface IRaceEntryQueries
         Guid? raceId,
         Guid? horseId,
         Guid? ownerUserId,
+        Guid? jockeyId,
         EntryStatus? status,
         int pageNumber,
         int pageSize,

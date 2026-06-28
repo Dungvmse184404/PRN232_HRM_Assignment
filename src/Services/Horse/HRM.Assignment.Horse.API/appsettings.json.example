@@ -16,5 +16,11 @@
     "Issuer": "hrm.identity",
     "Audience": "hrm.clients",
     "SecretKey": "CHANGE_ME_must_be_identical_to_the_Identity_service_secret"
+  },
+  "RabbitMq": {
+    "Host": "localhost",
+    "VirtualHost": "/",
+    "Username": "guest",
+    "Password": "guest"
   }
 }
