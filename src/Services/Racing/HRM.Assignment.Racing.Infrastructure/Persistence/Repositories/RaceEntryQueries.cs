@@ -13,6 +13,7 @@ internal sealed class RaceEntryQueries(RacingDbContext context) : IRaceEntryQuer
         Guid? raceId,
         Guid? horseId,
         Guid? ownerUserId,
+        Guid? jockeyId,
         EntryStatus? status,
         int pageNumber,
         int pageSize,
@@ -29,6 +30,9 @@ internal sealed class RaceEntryQueries(RacingDbContext context) : IRaceEntryQuer
 
         if (ownerUserId is { } oid)
             query = query.Where(e => e.OwnerUserId == oid);
+
+        if (jockeyId is { } jid)
+            query = query.Where(e => e.JockeyId == jid);
 
         if (status is { } s)
             query = query.Where(e => e.Status == s);

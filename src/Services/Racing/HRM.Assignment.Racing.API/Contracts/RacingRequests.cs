@@ -41,3 +41,16 @@ public sealed record UpdateRaceRequest(
 
 // ---- Race Entry ----
 public sealed record RegisterHorseRequest(Guid RaceId, Guid HorseId);
+
+// ---- Jockey & Lời mời điều khiển (FR-16, FR-19, FR-22) ----
+public sealed record SendInvitationRequest(
+    Guid RaceId,
+    Guid HorseId,
+    Guid JockeyId,
+    string? Message);
+
+public sealed record RespondToInvitationRequest(
+    InvitationStatus Response);
+
+public sealed record UpdateJockeyStatusRequest(
+    JockeyStatus Status);
