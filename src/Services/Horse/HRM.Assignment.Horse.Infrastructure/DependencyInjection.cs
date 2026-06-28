@@ -1,7 +1,9 @@
+using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.BuildingBlocks.EventBus.Abstractions;
 using HRM.Assignment.Horse.Application.Common.Abstractions;
 using HRM.Assignment.Horse.Domain.Horses;
 using HRM.Assignment.Horse.Infrastructure.Messaging;
+using HRM.Assignment.Horse.Infrastructure.Messaging.Consumers;
 using HRM.Assignment.Horse.Infrastructure.Persistence;
 using HRM.Assignment.Horse.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +29,7 @@ public static class DependencyInjection
         services.AddScoped<IHorseRepository, HorseRepository>();
         services.AddScoped<IHorseQueries, HorseQueries>();
 
-        services.AddSingleton<IEventBus, LoggingEventBus>();
+        services.AddEventBus(configuration, x => x.AddConsumer<UserRegisteredConsumer>());
 
         return services;
     }

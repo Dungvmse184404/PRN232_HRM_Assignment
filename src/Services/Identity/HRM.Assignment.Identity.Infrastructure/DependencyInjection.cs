@@ -1,3 +1,4 @@
+using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.BuildingBlocks.EventBus.Abstractions;
 using HRM.Assignment.Identity.Application.Common.Abstractions;
 using HRM.Assignment.Identity.Domain.Users;
@@ -32,7 +33,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
-        services.AddSingleton<IEventBus, LoggingEventBus>();
+        services.AddEventBus(configuration);
 
         return services;
     }

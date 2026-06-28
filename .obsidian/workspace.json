@@ -185,8 +185,27 @@
   },
   "active": "ae630d8866db1dae",
   "lastOpenFiles": [
+    "run-all.bat.tmp.42556.db6716baacba",
+    "run-all.bat.tmp.42556.5faf9736ed29",
+    "src/Services/Horse/HRM.Assignment.Horse.Infrastructure/Migrations/20260627081653_AddOutbox.Designer.cs",
+    "src/Services/Horse/HRM.Assignment.Horse.Infrastructure/Migrations/20260627081653_AddOutbox.cs",
+    "src/Services/Identity/HRM.Assignment.Identity.Infrastructure/Migrations/20260627081644_AddOutbox.Designer.cs",
+    "src/Services/Identity/HRM.Assignment.Identity.Infrastructure/Migrations/20260627081644_AddOutbox.cs",
+    "src/BuildingBlocks/HRM.Assignment.BuildingBlocks.EventBus/obj/Debug/net8.0/zruqkgtd.fua~",
+    "src/Services/Horse/HRM.Assignment.Horse.Infrastructure/HRM.Assignment.Horse.Infrastructure.csproj.tmp.42556.279024ac404d",
+    "src/BuildingBlocks/HRM.Assignment.BuildingBlocks.EventBus/HRM.Assignment.BuildingBlocks.EventBus.csproj.tmp.42556.d96aa8157392",
+    "src/Services/Horse/HRM.Assignment.Horse.Infrastructure/obj/99dfd357-0ea1-4d3e-9072-b04b522d10e4.tmp",
+    "src/Services/Horse/HRM.Assignment.Horse.Infrastructure/DependencyInjection.cs.tmp.42556.96f761127ffb",
+    "docs/adr/transactional-outbox.md",
+    "docs/transactional-outbox.md",
     "CLAUDE.md",
     "README.md",
-    "docs/~$M_Database_Design_v3.docx"
+    "docs/adr/masstransit-implementation.md",
+    "docs/masstransit-implementation.md",
+    "docs/adr/0005-rabbitmq-thay-cho-kafka.md",
+    "docs/adr/0004-soft-delete-is-active.md",
+    "docs/adr/0003-no-account-approval.md",
+    "docs/adr/0002-role-bitmask.md",
+    "docs/adr/0001-microservices-db-per-service.md"
   ]
 }

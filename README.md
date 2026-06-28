@@ -32,14 +32,14 @@ Mỗi service gồm 4 project: `.API`, `.Application`, `.Domain`, `.Infrastructu
 > Ghi chú: `Identity`/`Horse` đã có đầy đủ API + CQRS; `Racing`/`Prediction` đã có **domain entity + EF Core + migration** (schema DB chạy được), phần Application/CQRS/API sẽ làm tiếp.
 
 ## Cổng (port) các thành phần
-| Thành phần      | HTTP | HTTPS | Health |
-|-----------------|------|-------|--------|
-| API Gateway     | 5000 | 7000  | `GET http://localhost:5000/health` |
-| Identity.API    | 5001 | 7001  | `GET /api/identity/health` |
-| Racing.API      | 5002 | 7002  | `GET /api/racing/health` |
-| Horse.API       | 5003 | 7003  | `GET /api/horse/health` |
-| Prediction.API  | 5004 | 7004  | `GET /api/prediction/health` |
-| Frontend        | 5173 | —     | http://localhost:5173 |
+| Thành phần     | HTTP | HTTPS | Health                             |
+| -------------- | ---- | ----- | ---------------------------------- |
+| API Gateway    | 5000 | 7000  | `GET http://localhost:5000/health` |
+| Identity.API   | 5001 | 7001  | `GET /api/identity/health`         |
+| Racing.API     | 5002 | 7002  | `GET /api/racing/health`           |
+| Horse.API      | 5003 | 7003  | `GET /api/horse/health`            |
+| Prediction.API | 5004 | 7004  | `GET /api/prediction/health`       |
+| Frontend       | 5173 | —     | http://localhost:5173              |
 
 Gateway (YARP) gom mọi service về **một origin `http://localhost:5000`**, route theo prefix
 `/api/identity`, `/api/horse`, `/api/racing` sang đúng service.
@@ -70,6 +70,29 @@ cp Services/Identity/HRM.Assignment.Identity.API/appsettings.json.example \
 - Dùng Postgres native → đổi `Username/Password/Database` trong `appsettings.json`.
 - **Jwt** của Identity và Horse/Racing phải **giống nhau** (Issuer/Audience/SecretKey) để token dùng chung.
 - DB tự tạo + migration tự áp khi service khởi động (không cần `dotnet ef database update`).
+
+#### Cấu hình RabbitMQ (message broker)
+**UI (web):** http://localhost:15672/ 
+**Cridential:** username: guest / password: guest
+**Vị trí:** thêm section `"RabbitMq"` vào `appsettings.json` **và** `appsettings.json.example` của mỗi service dùng bus
+(Identity, Horse; sau này Racing, Prediction), đặt ngang hàng với `ConnectionStrings` và `Jwt`.
+
+Ví dụ `Services/Identity/HRM.Assignment.Identity.API/appsettings.json` (chú thích từng mục):
+```jsonc
+"RabbitMq": {
+  "Host": "localhost",   // địa chỉ broker. Docker chạy local -> "localhost". Nếu app chạy trong cùng docker compose -> "rabbitmq" (tên service trong compose)
+  "VirtualHost": "/",    // vhost: "phòng" cô lập riêng exchange/queue/quyền trong cùng 1 broker. Mặc định "/" (vhost gốc)
+  "Username": "guest",   // tài khoản đăng nhập broker. Image rabbitmq:3-management mặc định là guest
+  "Password": "guest"    // mật khẩu broker. guest/guest CHỈ kết nối được từ localhost; deploy thật phải đổi
+}
+```
+> `//` trong appsettings: provider JSON của .NET có chấp nhận, nhưng nên giữ file sạch (không comment). Bản dán thực tế:
+```json
+"RabbitMq": { "Host": "localhost", "VirtualHost": "/", "Username": "guest", "Password": "guest" }
+```
+- Giá trị khớp `docker-compose.yml` (rabbitmq:3-management, guest/guest, cổng 5672).
+- Ánh xạ vào class `RabbitMqOptions` (trong `BuildingBlocks.EventBus`); tên section phải trùng `SectionName = "RabbitMq"`.
+- Deploy thật: override bằng biến môi trường `RabbitMq__Password=...` (dùng `__` cho cấp lồng), **không** commit mật khẩu thật.
 
 ### 3. Build
 ```bash
