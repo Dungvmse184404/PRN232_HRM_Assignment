@@ -15,4 +15,8 @@ public static class RaceEntryErrors
 
     public static readonly Error WrongStatus =
         new("RaceEntry.WrongStatus", "Trạng thái đăng ký không cho phép thực hiện hành động này.");
+
+    public static readonly Error JockeyAlreadyAssigned =
+        new("RaceEntry.JockeyAlreadyAssigned", "Ngựa này đã có jockey được xác nhận.");
 }
+

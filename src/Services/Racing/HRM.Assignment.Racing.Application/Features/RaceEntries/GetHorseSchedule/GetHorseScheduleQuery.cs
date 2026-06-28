@@ -26,6 +26,7 @@ internal sealed class GetHorseScheduleHandler(
             raceId: null,
             horseId: query.HorseId,
             ownerUserId: currentUser.UserId,
+            jockeyId: null,
             status: query.Status,
             pageNumber: pageNumber,
             pageSize: pageSize,
