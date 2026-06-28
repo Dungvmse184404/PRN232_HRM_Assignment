@@ -25,6 +25,12 @@ public static class DependencyInjection
         services.AddScoped<IRaceEntryRepository, RaceEntryRepository>();
         services.AddScoped<IRaceEntryQueries, RaceEntryQueries>();
 
+        services.AddScoped<IJockeyRepository, JockeyRepository>();
+        services.AddScoped<IJockeyQueries, JockeyQueries>();
+
+        services.AddScoped<IJockeyInvitationRepository, JockeyInvitationRepository>();
+        services.AddScoped<IJockeyInvitationQueries, JockeyInvitationQueries>();
+
         services.AddScoped<ITrackRepository, TrackRepository>();
 
         return services;
