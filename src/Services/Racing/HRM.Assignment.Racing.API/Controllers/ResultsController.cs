@@ -1,9 +1,12 @@
+using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.Application.Features.Results.ConfirmRaceResult;
 using HRM.Assignment.Racing.Application.Features.Results.CreateRaceReport;
+using HRM.Assignment.Racing.Application.Features.Results.RecordRaceResults;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace HRM.Assignment.Racing.API.Controllers;
@@ -27,5 +30,13 @@ public class ResultsController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(command);
         return result.IsSuccess ? Ok(new { message = "Lập Biên bản Cuộc đua thành công" }) : BadRequest(result.Error);
+    }
+
+    [HttpPost("record")]
+    [Authorize(Roles = "RaceReferee")]
+    public async Task<IActionResult> RecordResults(RecordRaceResultsCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return result.ToActionResult("Ghi nhận kết quả cuộc đua thành công.");
     }
 }
