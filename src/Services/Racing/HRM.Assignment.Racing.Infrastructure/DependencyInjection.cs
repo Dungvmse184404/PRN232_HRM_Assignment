@@ -1,3 +1,4 @@
+using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Infrastructure.Persistence;
 using HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
@@ -15,6 +16,9 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString("Default")));
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<RacingDbContext>());
+
+        services.AddScoped<DomainEventDispatcher>();
+        services.AddEventBus(configuration);
 
         services.AddScoped<ITournamentRepository, TournamentRepository>();
         services.AddScoped<ITournamentQueries, TournamentQueries>();

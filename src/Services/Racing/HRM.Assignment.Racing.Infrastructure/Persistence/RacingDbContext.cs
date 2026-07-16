@@ -1,3 +1,4 @@
+using HRM.Assignment.BuildingBlocks.Domain.Abstractions;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Domain.Entries;
 using HRM.Assignment.Racing.Domain.Jockeys;
@@ -11,8 +12,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Assignment.Racing.Infrastructure.Persistence;
 
-/// <summary>EF Core context for <c>racing_db</c> (FR-09..32).</summary>
-public sealed class RacingDbContext(DbContextOptions<RacingDbContext> options) : DbContext(options), IUnitOfWork
+/// <summary>
+/// EF Core context for <c>racing_db</c> (FR-09..32). Also acts as the unit of work:
+/// after committing, it dispatches the domain events raised by aggregates
+/// (CLAUDE.md — "commit xong mới dispatch").
+/// </summary>
+public sealed class RacingDbContext(
+    DbContextOptions<RacingDbContext> options,
+    DomainEventDispatcher dispatcher) : DbContext(options), IUnitOfWork
 {
     public DbSet<Tournament> Tournaments => Set<Tournament>();
     public DbSet<TournamentStanding> TournamentStandings => Set<TournamentStanding>();
@@ -33,5 +40,25 @@ public sealed class RacingDbContext(DbContextOptions<RacingDbContext> options) :
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(RacingDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var aggregates = ChangeTracker
+            .Entries<AggregateRoot<Guid>>()
+            .Where(e => e.Entity.DomainEvents.Count > 0)
+            .Select(e => e.Entity)
+            .ToList();
+
+        var domainEvents = aggregates.SelectMany(a => a.DomainEvents).ToList();
+
+        var result = await base.SaveChangesAsync(cancellationToken);
+
+        foreach (var aggregate in aggregates)
+            aggregate.ClearDomainEvents();
+
+        await dispatcher.DispatchAsync(domainEvents, cancellationToken);
+
+        return result;
     }
 }

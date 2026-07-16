@@ -1,5 +1,6 @@
 using HRM.Assignment.Racing.Domain.Enums;
 using HRM.Assignment.Racing.Application.Features.Races.CreateRace;
+using HRM.Assignment.Racing.Application.Features.Results.PublishRaceResults;
 
 namespace HRM.Assignment.Racing.API.Contracts;
 
@@ -54,3 +55,8 @@ public sealed record RespondToInvitationRequest(
 
 public sealed record UpdateJockeyStatusRequest(
     JockeyStatus Status);
+
+// ---- Results (FR-29) ----
+public sealed record PublishRaceResultsRequest(
+    string? Note,
+    List<PublishPrizeItem> Prizes);

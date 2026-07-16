@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="HRM.Assignment.Racing.Application.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\HRM.Assignment.Racing.Domain\HRM.Assignment.Racing.Domain.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.Contracts\HRM.Assignment.BuildingBlocks.Contracts.csproj" />
   </ItemGroup>

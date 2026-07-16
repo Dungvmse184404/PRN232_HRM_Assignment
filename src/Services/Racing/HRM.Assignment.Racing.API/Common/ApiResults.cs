@@ -29,6 +29,7 @@ public static class ApiResults
         _ when code.EndsWith("Forbidden") => StatusCodes.Status403Forbidden,
         _ when code.EndsWith("Conflict") => StatusCodes.Status409Conflict,
         _ when code.EndsWith("AlreadyRegistered") => StatusCodes.Status409Conflict,
+        _ when code.EndsWith("AlreadyPublished") => StatusCodes.Status409Conflict,
         _ when code.EndsWith("Full") => StatusCodes.Status409Conflict,
         _ when code.EndsWith("RegistrationClosed") => StatusCodes.Status400BadRequest,
         _ when code.EndsWith("NotScheduled") => StatusCodes.Status400BadRequest,
@@ -36,6 +37,9 @@ public static class ApiResults
         _ when code.EndsWith("InvalidCredentials") => StatusCodes.Status401Unauthorized,
         _ when code.EndsWith("Unauthorized") => StatusCodes.Status401Unauthorized,
         _ when code.EndsWith("NotOwner") => StatusCodes.Status403Forbidden,
+        _ when code.EndsWith("NotPublished") => StatusCodes.Status403Forbidden,
+        _ when code.EndsWith("NotConfirmed") => StatusCodes.Status400BadRequest,
+        _ when code.EndsWith("InvalidAmount") => StatusCodes.Status400BadRequest,
         _ when code.EndsWith("Validation") => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status400BadRequest
     };

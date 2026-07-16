@@ -1,6 +1,8 @@
 using HRM.Assignment.Racing.API.Common;
+using HRM.Assignment.Racing.API.Contracts;
 using HRM.Assignment.Racing.Application.Features.Results.ConfirmRaceResult;
 using HRM.Assignment.Racing.Application.Features.Results.CreateRaceReport;
+using HRM.Assignment.Racing.Application.Features.Results.PublishRaceResults;
 using HRM.Assignment.Racing.Application.Features.Results.RecordRaceResults;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -38,5 +40,16 @@ public class ResultsController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(command, cancellationToken);
         return result.ToActionResult("Ghi nhận kết quả cuộc đua thành công.");
+    }
+
+    /// <summary>Admin công bố kết quả chính thức của cuộc đua kèm tiền thưởng (FR-29). Admin only.</summary>
+    [HttpPost("{raceId:guid}/publish")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> PublishRaceResults(
+        Guid raceId, PublishRaceResultsRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new PublishRaceResultsCommand(raceId, request.Note, request.Prizes), cancellationToken);
+        return result.ToActionResult("Đã công bố kết quả cuộc đua.");
     }
 }
