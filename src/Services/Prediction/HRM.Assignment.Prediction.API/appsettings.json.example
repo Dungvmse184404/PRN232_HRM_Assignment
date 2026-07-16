@@ -9,5 +9,10 @@
   "AllowedHosts": "*",
   "ConnectionStrings": {
     "Default": "Host=localhost;Port=5432;Database=prediction_db;Username=assignment;Password=assignment"
+  },
+  "Jwt": {
+    "Issuer": "HRM.Identity",
+    "Audience": "HRM.Clients",
+    "SecretKey": "CHANGE_ME_local_dev_secret_at_least_32_chars_long_please"
   }
 }
