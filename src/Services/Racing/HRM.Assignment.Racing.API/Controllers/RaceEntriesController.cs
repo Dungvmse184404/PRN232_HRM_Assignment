@@ -36,7 +36,7 @@ public sealed class RaceEntriesController(ISender sender) : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var result = await sender.Send(
-            new GetHorseScheduleQuery(horseId, status, pageNumber, pageSize), cancellationToken);
+            new GetHorseScheduleQuery(raceId, horseId, status, pageNumber, pageSize), cancellationToken);
         return result.ToActionResult();
     }
 
