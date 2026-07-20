@@ -8,6 +8,7 @@ using HRM.Assignment.Racing.Domain.Enums;
 namespace HRM.Assignment.Racing.Application.Features.RaceEntries.GetHorseSchedule;
 
 public sealed record GetHorseScheduleQuery(
+    Guid? RaceId = null,
     Guid? HorseId = null,
     EntryStatus? Status = null,
     int PageNumber = 1,
@@ -22,10 +23,14 @@ internal sealed class GetHorseScheduleHandler(
         var pageNumber = query.PageNumber < 1 ? 1 : query.PageNumber;
         var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
 
+        // When filtering by raceId, return entries for that race (any user).
+        // Otherwise keep FR-14 behavior: scope to the current owner.
+        var ownerUserId = query.RaceId.HasValue ? null : currentUser.UserId;
+
         return await queries.GetEntriesAsync(
-            raceId: null,
+            raceId: query.RaceId,
             horseId: query.HorseId,
-            ownerUserId: currentUser.UserId,
+            ownerUserId: ownerUserId,
             jockeyId: null,
             status: query.Status,
             pageNumber: pageNumber,

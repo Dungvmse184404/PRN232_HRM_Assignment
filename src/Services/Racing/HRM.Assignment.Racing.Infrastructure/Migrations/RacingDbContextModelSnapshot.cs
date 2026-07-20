@@ -377,9 +377,11 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
 
                     b.HasIndex("RaceEntryId");
 
-                    b.HasIndex("RaceId");
-
                     b.HasIndex("TournamentId");
+
+                    b.HasIndex("RaceId", "Rank")
+                        .IsUnique()
+                        .HasDatabaseName("ux_prizes_race_rank");
 
                     b.ToTable("prizes", (string)null);
                 });
@@ -676,6 +678,10 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                     b.HasIndex("TournamentId")
                         .HasDatabaseName("ix_tournament_standings_tournament_id");
 
+                    b.HasIndex("TournamentId", "HorseId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tournament_standings_tournament_horse");
+
                     b.ToTable("tournament_standings", (string)null);
                 });
 
@@ -812,7 +818,7 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
             modelBuilder.Entity("HRM.Assignment.Racing.Domain.Races.RaceRound", b =>
                 {
                     b.HasOne("HRM.Assignment.Racing.Domain.Races.Race", null)
-                        .WithMany()
+                        .WithMany("Rounds")
                         .HasForeignKey("RaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -854,6 +860,11 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                         .HasForeignKey("TournamentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Racing.Domain.Races.Race", b =>
+                {
+                    b.Navigation("Rounds");
                 });
 #pragma warning restore 612, 618
         }

@@ -76,5 +76,9 @@ internal sealed class PrizeConfiguration : IEntityTypeConfiguration<Prize>
         b.HasOne<Tournament>().WithMany().HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Race>().WithMany().HasForeignKey(x => x.RaceId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<RaceEntry>().WithMany().HasForeignKey(x => x.RaceEntryId).OnDelete(DeleteBehavior.Restrict);
+
+        // FR-29: chặn tạo trùng Prize cho cùng 1 hạng của cùng 1 cuộc đua (backstop cho race condition
+        // khi publish 2 lần đồng thời — NULL RaceId không bị ràng buộc, theo ANSI NULL semantics).
+        b.HasIndex(x => new { x.RaceId, x.Rank }).IsUnique().HasDatabaseName("ux_prizes_race_rank");
     }
 }

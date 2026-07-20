@@ -2,8 +2,10 @@ using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
 using HRM.Assignment.Racing.Application.Features.Races.CreateRace;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceById;
+using HRM.Assignment.Racing.Application.Features.Races.GetRaceLiveStatus;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaces;
 using HRM.Assignment.Racing.Application.Features.Races.UpdateRace;
+using HRM.Assignment.Racing.Application.Features.Results.GetRaceResults;
 using HRM.Assignment.Racing.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -61,5 +63,21 @@ public sealed class RacesController(ISender sender) : ControllerBase
             id, request.Name, request.ScheduledStart, request.ScheduledEnd,
             request.DistanceM, request.MaxHorses, request.RegistrationDeadline), cancellationToken);
         return result.ToActionResult("Đã cập nhật cuộc đua.");
+    }
+
+    /// <summary>Xem kết quả cuộc đua (FR-30). Spectator chỉ xem khi đã công bố; Admin/referee được phân công xem được cả bản chưa công bố.</summary>
+    [HttpGet("{raceId:guid}/results")]
+    public async Task<IActionResult> GetResults(Guid raceId, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetRaceResultsQuery(raceId), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Theo dõi trạng thái cuộc đua theo thời gian thực — polling tối thiểu (FR-25).</summary>
+    [HttpGet("{raceId:guid}/live-status")]
+    public async Task<IActionResult> GetLiveStatus(Guid raceId, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetRaceLiveStatusQuery(raceId), cancellationToken);
+        return result.ToActionResult();
     }
 }

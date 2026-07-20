@@ -17,6 +17,9 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<RacingDbContext>());
 
+        services.AddScoped<DomainEventDispatcher>();
+        services.AddEventBus(configuration);
+
         services.AddScoped<ITournamentRepository, TournamentRepository>();
         services.AddScoped<ITournamentQueries, TournamentQueries>();
 

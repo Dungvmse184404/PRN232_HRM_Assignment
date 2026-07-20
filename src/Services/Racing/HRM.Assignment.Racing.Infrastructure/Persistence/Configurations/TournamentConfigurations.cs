@@ -45,6 +45,10 @@ internal sealed class TournamentStandingConfiguration : IEntityTypeConfiguration
 
         b.HasOne<Tournament>().WithMany().HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(x => x.TournamentId).HasDatabaseName("ix_tournament_standings_tournament_id");
+
+        // FR-29/30: mỗi ngựa chỉ có 1 dòng standing / giải đấu (backstop cho race condition khi publish
+        // 2 lần đồng thời). NULL HorseId không bị ràng buộc, theo ANSI NULL semantics.
+        b.HasIndex(x => new { x.TournamentId, x.HorseId }).IsUnique().HasDatabaseName("ux_tournament_standings_tournament_horse");
     }
 }
 

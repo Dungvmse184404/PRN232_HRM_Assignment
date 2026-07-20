@@ -1,3 +1,5 @@
+using HRM.Assignment.BuildingBlocks.Contracts.IntegrationEvents;
+using HRM.Assignment.BuildingBlocks.EventBus.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -15,6 +17,12 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<Rac
             .UseNpgsql("Host=localhost;Database=racing_db;Username=assignment;Password=assignment")
             .Options;
 
-        return new RacingDbContext(options);
+        return new RacingDbContext(options, new DomainEventDispatcher(new NoOpEventBus()));
+    }
+
+    private sealed class NoOpEventBus : IEventBus
+    {
+        public Task PublishAsync<TEvent>(TEvent integrationEvent, CancellationToken cancellationToken = default)
+            where TEvent : IntegrationEvent => Task.CompletedTask;
     }
 }

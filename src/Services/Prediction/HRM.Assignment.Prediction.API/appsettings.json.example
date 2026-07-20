@@ -15,5 +15,10 @@
     "VirtualHost": "/",
     "Username": "guest",
     "Password": "guest"
+  },
+  "Jwt": {
+    "Issuer": "HRM.Identity",
+    "Audience": "HRM.Clients",
+    "SecretKey": "CHANGE_ME_local_dev_secret_at_least_32_chars_long_please"
   }
 }

@@ -3,6 +3,7 @@ using HRM.Assignment.Racing.API.Contracts;
 using HRM.Assignment.Racing.Application.Features.Tournaments.CreateTournament;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentById;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournaments;
+using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentStandings;
 using HRM.Assignment.Racing.Application.Features.Tournaments.UpdateTournament;
 using HRM.Assignment.Racing.Domain.Enums;
 using MediatR;
@@ -58,5 +59,13 @@ public sealed class TournamentsController(ISender sender) : ControllerBase
             id, request.Name, request.Description, request.Location,
             request.StartDate, request.EndDate, request.TotalPrizePool), cancellationToken);
         return result.ToActionResult("Đã cập nhật giải đấu.");
+    }
+
+    /// <summary>Bảng xếp hạng giải đấu — theo ngựa (FR-30). Bất kỳ role nào cũng xem được.</summary>
+    [HttpGet("{id:guid}/standings")]
+    public async Task<IActionResult> GetStandings(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetTournamentStandingsQuery(id), cancellationToken);
+        return result.ToActionResult();
     }
 }

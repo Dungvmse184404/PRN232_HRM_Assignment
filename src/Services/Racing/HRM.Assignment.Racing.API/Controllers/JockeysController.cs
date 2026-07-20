@@ -6,6 +6,7 @@ using HRM.Assignment.Racing.Application.Features.Jockeys.GetAllJockeys;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetInvitationsByHorse;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyAssignedRaces;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyInvitations;
+using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyPerformance;
 using HRM.Assignment.Racing.Application.Features.Jockeys.RespondToInvitation;
 using HRM.Assignment.Racing.Application.Features.Jockeys.SendInvitation;
 using HRM.Assignment.Racing.Application.Features.Jockeys.UpdateJockeyStatus;
@@ -134,5 +135,15 @@ public sealed class JockeysController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new UpdateJockeyStatusCommand(id, request.Status), cancellationToken);
         return result.ToActionResult("Cập nhật trạng thái jockey thành công.");
+    }
+
+    /// <summary>Jockey xem thành tích cá nhân — chỉ tính kết quả đã công bố (FR-32). Jockey only.</summary>
+    [HttpGet("me/performance")]
+    [Authorize(Roles = "Jockey")]
+    public async Task<IActionResult> GetMyPerformance(
+        [FromQuery] Guid? tournamentId, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetMyPerformanceQuery(tournamentId), cancellationToken);
+        return result.ToActionResult();
     }
 }
