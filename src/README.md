@@ -38,12 +38,15 @@ API ──> Application ──> Domain
 Domain không phụ thuộc gì ngoài `BuildingBlocks.Domain`. Mọi mũi tên hướng vào trong.
 
 ## Cổng (port) mặc định
-| Thành phần          | HTTP | HTTPS |
-|---------------------|------|-------|
-| ApiGateway          | 5000 | 7000  |
-| Identity.API        | 5001 | 7001  |
-| Racing.API          | 5002 | 7002  |
-| Horse.API           | 5003 | 7003  |
+| Thành phần          | HTTP | HTTPS | gRPC |
+|---------------------|------|-------|------|
+| ApiGateway          | 5000 | 7000  | —    |
+| Identity.API        | 5001 | 7001  | 6001 |
+| Racing.API          | 5002 | 7002  | —    |
+| Horse.API           | 5003 | 7003  | 6003 |
+
+Cổng gRPC = gọi đồng bộ **giữa Identity và Horse** (`UserLookup`/`HorseLookup`), tách khỏi
+REST. Chi tiết: ADR-0006.
 
 Healthcheck: `GET /api/identity/health`, `GET /api/horse/health`, `GET /api/racing/health`.
 
@@ -66,7 +69,8 @@ dotnet run --project ApiGateways/HRM.Assignment.ApiGateway            # :5000 (g
 
 ## Việc cần làm tiếp
 - **Gateway**: `dotnet add package Yarp.ReverseProxy`, bật phần code/config đã comment.
-- **Message bus (RabbitMQ)**: hiện `IEventBus` mới có `LoggingEventBus` (chỉ ghi log, CHƯA publish thật). Cần hiện thực bằng **RabbitMQ** qua **MassTransit** (`MassTransit.RabbitMQ`) — broker đã chọn (xem ADR-0005, đổi từ Kafka để giảm workload).
-- **Racing service**: mới ở mức scaffold; cần build domain/CQRS/EF như Identity & Horse, và subscribe các event `HorseRegistered`/`HorseDeleted`, `UserRegistered`…
+- **Message bus (RabbitMQ)**: đã publish thật qua **MassTransit** (`MassTransitEventBus`) cho Identity/Horse (ADR-0005). Racing/Prediction đã gọi `AddEventBus()` (publish-only) nhưng chưa có consumer vì chưa có tầng Application/CQRS.
+- **gRPC**: đã có giữa Identity ↔ Horse (`UserLookup`, `HorseLookup` — ADR-0006). Racing/Prediction chưa expose/gọi gì — bổ sung khi 2 service này có tầng Application/CQRS.
+- **Racing service**: mới ở mức scaffold (entity + migration); cần build domain/CQRS/EF như Identity & Horse, và subscribe các event `HorseRegistered`/`HorseDeleted`, `UserRegistered`…
 
 > Identity & Horse đã hiện thực đầy đủ (EF Core + Npgsql, MediatR + FluentValidation, JWT).

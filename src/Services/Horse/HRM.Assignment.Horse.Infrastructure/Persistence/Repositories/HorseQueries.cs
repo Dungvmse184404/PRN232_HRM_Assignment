@@ -60,4 +60,10 @@ internal sealed class HorseQueries(HorseDbContext context) : IHorseQueries
 
         return horse is null ? null : HorseDto.FromHorse(horse);
     }
+
+    public Task<int> CountActiveByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken = default) =>
+        _context.Horses
+            .AsNoTracking()
+            .Where(h => h.OwnerUserId == ownerUserId && h.IsActive)
+            .CountAsync(cancellationToken);
 }

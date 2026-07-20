@@ -8,14 +8,20 @@ namespace HRM.Assignment.Horse.Application.Features.Horses.GetHorseById;
 
 public sealed record GetHorseByIdQuery(Guid Id) : IQuery<HorseDto>;
 
-internal sealed class GetHorseByIdQueryHandler(IHorseQueries queries)
+internal sealed class GetHorseByIdQueryHandler(IHorseQueries queries, IUserLookupClient userLookup)
     : IQueryHandler<GetHorseByIdQuery, HorseDto>
 {
     public async Task<Result<HorseDto>> Handle(GetHorseByIdQuery query, CancellationToken cancellationToken)
     {
         var horse = await queries.GetByIdAsync(query.Id, cancellationToken);
-        return horse is null
-            ? Result.Failure<HorseDto>(HorseErrors.NotFound(query.Id))
-            : horse;
+        if (horse is null)
+            return Result.Failure<HorseDto>(HorseErrors.NotFound(query.Id));
+
+        // Enrich with owner info via gRPC (best-effort — see GrpcUserLookupClient).
+        var owners = await userLookup.GetOwnersByIdsAsync([horse.OwnerUserId], cancellationToken);
+        if (owners.TryGetValue(horse.OwnerUserId, out var owner))
+            horse = horse with { OwnerEmail = owner.Email, OwnerFullName = owner.FullName };
+
+        return horse;
     }
 }

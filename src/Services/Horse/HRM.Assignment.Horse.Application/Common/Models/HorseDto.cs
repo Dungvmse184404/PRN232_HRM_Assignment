@@ -18,7 +18,11 @@ public sealed record HorseDto(
     bool IsActive,
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc,
-    IReadOnlyList<HorseDocumentDto> Documents)
+    IReadOnlyList<HorseDocumentDto> Documents,
+    // Enriched via gRPC (Identity.UserLookup) after the base read — null if the owner
+    // wasn't resolved (Identity unreachable, or the id no longer exists there).
+    string? OwnerEmail = null,
+    string? OwnerFullName = null)
 {
     public static HorseDto FromHorse(Domain.Horses.Horse horse) => new(
         horse.Id,

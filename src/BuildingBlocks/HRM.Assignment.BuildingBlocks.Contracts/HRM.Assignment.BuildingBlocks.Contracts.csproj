@@ -4,4 +4,20 @@
     <RootNamespace>HRM.Assignment.BuildingBlocks.Contracts</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- GrpcServices="Both": this library is referenced by both the service that hosts
+         the RPC (server stub) and the service(s) that call it (client stub). -->
+    <Protobuf Include="Grpc\Identity\user_lookup.proto" GrpcServices="Both" />
+    <Protobuf Include="Grpc\Horse\horse_lookup.proto" GrpcServices="Both" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.66.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.66.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>

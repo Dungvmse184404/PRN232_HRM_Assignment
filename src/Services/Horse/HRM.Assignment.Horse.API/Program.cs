@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using HRM.Assignment.Horse.API.Common;
+using HRM.Assignment.Horse.API.Grpc;
 using HRM.Assignment.Horse.API.Middleware;
 using HRM.Assignment.Horse.Application;
 using HRM.Assignment.Horse.Application.Common.Abstractions;
@@ -15,6 +16,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Application + Infrastructure composition roots.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// gRPC server (synchronous calls from other services, e.g. Identity -> HorseLookup).
+// Hosted on its own HTTP/2 cleartext endpoint — see appsettings.json "Kestrel:Endpoints:Grpc".
+builder.Services.AddGrpc();
 
 // The authenticated caller, read from the JWT (FR-06/07 ownership).
 builder.Services.AddHttpContextAccessor();
@@ -76,6 +81,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGrpcService<HorseLookupGrpcService>();
 
 // Apply migrations at startup (creates horse_db if needed).
 await HorseDbInitializer.InitializeAsync(app.Services);

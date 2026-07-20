@@ -16,7 +16,7 @@ public sealed record GetHorsesQuery(
     int PageNumber = 1,
     int PageSize = 20) : IQuery<PagedResult<HorseDto>>;
 
-internal sealed class GetHorsesQueryHandler(IHorseQueries queries)
+internal sealed class GetHorsesQueryHandler(IHorseQueries queries, IUserLookupClient userLookup)
     : IQueryHandler<GetHorsesQuery, PagedResult<HorseDto>>
 {
     public async Task<Result<PagedResult<HorseDto>>> Handle(GetHorsesQuery query, CancellationToken cancellationToken)
@@ -24,8 +24,22 @@ internal sealed class GetHorsesQueryHandler(IHorseQueries queries)
         var pageNumber = query.PageNumber < 1 ? 1 : query.PageNumber;
         var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
 
-        return await queries.GetHorsesAsync(
+        var page = await queries.GetHorsesAsync(
             query.OwnerUserId, query.Search, query.Status, query.IncludeInactive,
             pageNumber, pageSize, cancellationToken);
+
+        // Enrich with owner info via a single batched gRPC call (best-effort).
+        var ownerIds = page.Items.Select(h => h.OwnerUserId).Distinct().ToList();
+        var owners = await userLookup.GetOwnersByIdsAsync(ownerIds, cancellationToken);
+        if (owners.Count == 0)
+            return page;
+
+        var enriched = page.Items
+            .Select(h => owners.TryGetValue(h.OwnerUserId, out var owner)
+                ? h with { OwnerEmail = owner.Email, OwnerFullName = owner.FullName }
+                : h)
+            .ToList();
+
+        return PagedResult<HorseDto>.Create(enriched, page.PageNumber, page.PageSize, page.TotalCount);
     }
 }

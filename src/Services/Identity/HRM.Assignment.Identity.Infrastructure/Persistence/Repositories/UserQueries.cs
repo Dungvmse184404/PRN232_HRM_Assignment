@@ -55,4 +55,17 @@ internal sealed class UserQueries(IdentityDbContext context) : IUserQueries
 
         return user is null ? null : UserDto.FromUser(user);
     }
+
+    public async Task<IReadOnlyList<UserDto>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+            return Array.Empty<UserDto>();
+
+        var users = await _context.Users
+            .AsNoTracking()
+            .Where(u => ids.Contains(u.Id) && u.IsActive)
+            .ToListAsync(cancellationToken);
+
+        return users.Select(UserDto.FromUser).ToList();
+    }
 }

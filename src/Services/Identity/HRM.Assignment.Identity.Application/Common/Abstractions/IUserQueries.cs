@@ -19,4 +19,7 @@ public interface IUserQueries
         CancellationToken cancellationToken = default);
 
     Task<UserDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Batch lookup, used by the gRPC UserLookup service (see BuildingBlocks.Contracts/Grpc).</summary>
+    Task<IReadOnlyList<UserDto>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 }

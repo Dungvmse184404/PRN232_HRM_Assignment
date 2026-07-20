@@ -12,7 +12,8 @@ Hệ thống quản lý (đăng ký, tổ chức) đua ngựa. Backend .NET 8, m
 ## Yêu cầu môi trường
 - .NET 8 SDK
 - PostgreSQL (mỗi service 1 database riêng)
-- RabbitMQ (message broker giữa các service, dùng qua MassTransit)
+- RabbitMQ (message broker **bất đồng bộ** giữa các service, dùng qua MassTransit)
+- gRPC (gọi **đồng bộ** giữa Identity ↔ Horse — không cần cài thêm gì, chạy trên cổng riêng của chính 2 service đó; xem ADR-0006)
 - Docker / Docker Compose (khuyến nghị để chạy Postgres + RabbitMQ local)
 
 ## Cấu trúc
@@ -32,14 +33,18 @@ Mỗi service gồm 4 project: `.API`, `.Application`, `.Domain`, `.Infrastructu
 > Ghi chú: `Identity`/`Horse` đã có đầy đủ API + CQRS; `Racing`/`Prediction` đã có **domain entity + EF Core + migration** (schema DB chạy được), phần Application/CQRS/API sẽ làm tiếp.
 
 ## Cổng (port) các thành phần
-| Thành phần     | HTTP | HTTPS | Health                             |
-| -------------- | ---- | ----- | ---------------------------------- |
-| API Gateway    | 5000 | 7000  | `GET http://localhost:5000/health` |
-| Identity.API   | 5001 | 7001  | `GET /api/identity/health`         |
-| Racing.API     | 5002 | 7002  | `GET /api/racing/health`           |
-| Horse.API      | 5003 | 7003  | `GET /api/horse/health`            |
-| Prediction.API | 5004 | 7004  | `GET /api/prediction/health`       |
-| Frontend       | 5173 | —     | http://localhost:5173              |
+| Thành phần     | HTTP | HTTPS | gRPC | Health                             |
+| -------------- | ---- | ----- | ---- | ---------------------------------- |
+| API Gateway    | 5000 | 7000  | —    | `GET http://localhost:5000/health` |
+| Identity.API   | 5001 | 7001  | 6001 | `GET /api/identity/health`         |
+| Racing.API     | 5002 | 7002  | —    | `GET /api/racing/health`           |
+| Horse.API      | 5003 | 7003  | 6003 | `GET /api/horse/health`            |
+| Prediction.API | 5004 | 7004  | —    | `GET /api/prediction/health`       |
+| Frontend       | 5173 | —     | —    | http://localhost:5173              |
+
+Cổng gRPC (6001/6003) là endpoint HTTP/2 riêng, tách khỏi cổng REST — dùng cho gọi đồng bộ
+giữa Identity ↔ Horse (`UserLookup`, `HorseLookup`; xem ADR-0006). Client bên ngoài (Postman,
+frontend) không cần quan tâm cổng này — chỉ 2 service gọi lẫn nhau qua đó.
 
 Gateway (YARP) gom mọi service về **một origin `http://localhost:5000`**, route theo prefix
 `/api/identity`, `/api/horse`, `/api/racing` sang đúng service.
@@ -94,6 +99,39 @@ Ví dụ `Services/Identity/HRM.Assignment.Identity.API/appsettings.json` (chú 
 - Ánh xạ vào class `RabbitMqOptions` (trong `BuildingBlocks.EventBus`); tên section phải trùng `SectionName = "RabbitMq"`.
 - Deploy thật: override bằng biến môi trường `RabbitMq__Password=...` (dùng `__` cho cấp lồng), **không** commit mật khẩu thật.
 
+#### Cấu hình gRPC (gọi đồng bộ Identity ↔ Horse)
+Không cần cài broker/hạ tầng gì thêm — gRPC chạy ngay trên chính Identity.API/Horse.API,
+chỉ thêm 1 cổng HTTP/2 riêng cho mỗi service. Đã có sẵn trong `appsettings.json.example`:
+
+```jsonc
+// Identity.API — mở thêm cổng gRPC 6001, và biết địa chỉ gRPC của Horse để gọi HorseLookup
+"Kestrel": {
+  "Endpoints": {
+    "Http":  { "Url": "http://localhost:5001",  "Protocols": "Http1" },
+    "Https": { "Url": "https://localhost:7001", "Protocols": "Http1" },
+    "Grpc":  { "Url": "http://localhost:6001",  "Protocols": "Http2" }
+  }
+},
+"Grpc": { "HorseLookupUrl": "http://localhost:6003" }
+```
+```jsonc
+// Horse.API — mở thêm cổng gRPC 6003, và biết địa chỉ gRPC của Identity để gọi UserLookup
+"Kestrel": {
+  "Endpoints": {
+    "Http":  { "Url": "http://localhost:5003",  "Protocols": "Http1" },
+    "Https": { "Url": "https://localhost:7003", "Protocols": "Http1" },
+    "Grpc":  { "Url": "http://localhost:6003",  "Protocols": "Http2" }
+  }
+},
+"Grpc": { "IdentityUserLookupUrl": "http://localhost:6001" }
+```
+- Chạy đúng cả 2 service (Identity **và** Horse) thì tính năng dùng gRPC mới đủ dữ liệu:
+  `GET /api/horse/horses` trả thêm `ownerEmail`/`ownerFullName`; `GET /api/identity/users/{id}`
+  trả thêm `horseCount`; `DELETE /api/identity/users/{id}` sẽ từ chối nếu tài khoản còn ngựa
+  active. Nếu chỉ chạy 1 trong 2 service, các field/guard này tự bỏ qua (fail-safe, xem ADR-0006)
+  chứ không làm sập service đang chạy.
+- Contract: `.proto` ở `src/BuildingBlocks/HRM.Assignment.BuildingBlocks.Contracts/Grpc/`.
+
 ### 3. Build
 ```bash
 cd src
@@ -147,7 +185,8 @@ dotnet ef database update \
 ```
 
 ## Nguyên tắc cốt lõi
-- Database-per-service; **không FK xuyên service**, tham chiếu chéo bằng `Guid`, đồng bộ qua RabbitMQ.
+- Database-per-service; **không FK xuyên service**, tham chiếu chéo bằng `Guid`. Đồng bộ dữ liệu
+  (bất đồng bộ) qua RabbitMQ; tra cứu/kiểm tra tức thời (đồng bộ) qua gRPC — xem ADR-0006.
 - Soft delete bằng `is_active`; role bằng bitmask `[Flags]` trên `users.roles`.
 - Tài khoản tự đăng ký (Active ngay); Admin chỉ duyệt **đăng ký tham gia cuộc đua**.
 

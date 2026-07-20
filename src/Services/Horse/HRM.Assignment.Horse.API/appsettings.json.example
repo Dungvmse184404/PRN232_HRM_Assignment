@@ -22,5 +22,15 @@
     "VirtualHost": "/",
     "Username": "guest",
     "Password": "guest"
+  },
+  "Kestrel": {
+    "Endpoints": {
+      "Http": { "Url": "http://localhost:5003", "Protocols": "Http1" },
+      "Https": { "Url": "https://localhost:7003", "Protocols": "Http1" },
+      "Grpc": { "Url": "http://localhost:6003", "Protocols": "Http2" }
+    }
+  },
+  "Grpc": {
+    "IdentityUserLookupUrl": "http://localhost:6001"
   }
 }

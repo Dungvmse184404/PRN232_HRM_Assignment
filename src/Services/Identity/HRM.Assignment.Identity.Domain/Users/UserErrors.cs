@@ -19,4 +19,8 @@ public static class UserErrors
 
     public static Error NotFound(Guid id) =>
         new("User.NotFound", $"Không tìm thấy tài khoản '{id}'.");
+
+    /// <summary>Checked synchronously via gRPC (Horse.HorseLookup) before soft-deleting an account.</summary>
+    public static Error HasActiveHorses(int count) =>
+        new("User.HasActiveHorses", $"Không thể xóa tài khoản: còn {count} ngựa đang hoạt động thuộc sở hữu.");
 }

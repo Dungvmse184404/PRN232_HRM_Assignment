@@ -20,4 +20,7 @@ public interface IHorseQueries
         CancellationToken cancellationToken = default);
 
     Task<HorseDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Used by the gRPC HorseLookup service (see BuildingBlocks.Contracts/Grpc).</summary>
+    Task<int> CountActiveByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
 }

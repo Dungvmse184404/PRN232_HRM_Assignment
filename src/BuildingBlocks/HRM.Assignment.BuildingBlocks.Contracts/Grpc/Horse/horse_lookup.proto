@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option csharp_namespace = "HRM.Assignment.BuildingBlocks.Contracts.Grpc.Horse";
+
+package hrm.horse.grpc.v1;
+
+// Server hosted by Horse.API. Lets other services check a user's active
+// horses synchronously (e.g. Identity, before soft-deleting/locking an
+// account) without waiting for a RabbitMQ round trip.
+service HorseLookup {
+  rpc CountActiveHorsesByOwner (CountActiveHorsesByOwnerRequest) returns (CountActiveHorsesByOwnerReply);
+}
+
+message CountActiveHorsesByOwnerRequest {
+  string owner_user_id = 1; // Guid.ToString("D")
+}
+
+message CountActiveHorsesByOwnerReply {
+  int32 count = 1;
+}

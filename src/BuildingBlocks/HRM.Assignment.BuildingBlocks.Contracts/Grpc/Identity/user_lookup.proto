@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option csharp_namespace = "HRM.Assignment.BuildingBlocks.Contracts.Grpc.Identity";
+
+package hrm.identity.grpc.v1;
+
+// Server hosted by Identity.API. Lets other services resolve a Guid user_id
+// (stored locally with no FK, per ADR-0001 database-per-service) into a
+// display-ready summary, synchronously, without waiting for RabbitMQ events.
+service UserLookup {
+  // Batched by design: callers should collect the owner ids they need to
+  // display (e.g. a page of horses) and issue one call instead of N.
+  rpc GetUsersByIds (GetUsersByIdsRequest) returns (GetUsersByIdsReply);
+}
+
+message GetUsersByIdsRequest {
+  repeated string user_ids = 1; // Guid.ToString("D")
+}
+
+message UserSummary {
+  string user_id = 1;
+  string email = 2;
+  string full_name = 3;
+  bool is_active = 4;
+}
+
+message GetUsersByIdsReply {
+  // Only ids that exist are returned; callers must handle missing entries.
+  repeated UserSummary users = 1;
+}

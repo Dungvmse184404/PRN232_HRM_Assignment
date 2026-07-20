@@ -1,3 +1,4 @@
+using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.Prediction.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +13,9 @@ public static class DependencyInjection
     {
         services.AddDbContext<PredictionDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("Default")));
+
+        // Publish-only for now (no Application/CQRS layer yet to host consumers).
+        services.AddEventBus(configuration);
 
         return services;
     }

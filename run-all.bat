@@ -33,11 +33,21 @@ echo Waiting %DB_WAIT% seconds for Postgres/RabbitMQ to accept connections...
 timeout /t %DB_WAIT% /nobreak >nul
 
 echo.
+echo [1.5/3] Building solution once (avoids parallel build races/file locks on shared
+echo         BuildingBlocks.* projects when the 4 windows below build at the same time)...
+dotnet build HRM.Assignment.Microservices.slnx
+if errorlevel 1 (
+    echo [!] Build failed - fix the compile errors above, then run this script again.
+    pause
+    exit /b
+)
+
+echo.
 echo [2/3] Starting Services (Each in a new window)...
-start "HRM Identity :5001"   cmd /k dotnet run --project Services/Identity/HRM.Assignment.Identity.API
-start "HRM Horse :5003"      cmd /k dotnet run --project Services/Horse/HRM.Assignment.Horse.API
-start "HRM Racing :5002"     cmd /k dotnet run --project Services/Racing/HRM.Assignment.Racing.API
-start "HRM Prediction :5004" cmd /k dotnet run --project Services/Prediction/HRM.Assignment.Prediction.API
+start "HRM Identity :5001"   cmd /k dotnet run --no-build --project Services/Identity/HRM.Assignment.Identity.API
+start "HRM Horse :5003"      cmd /k dotnet run --no-build --project Services/Horse/HRM.Assignment.Horse.API
+start "HRM Racing :5002"     cmd /k dotnet run --no-build --project Services/Racing/HRM.Assignment.Racing.API
+start "HRM Prediction :5004" cmd /k dotnet run --no-build --project Services/Prediction/HRM.Assignment.Prediction.API
 
 echo.
 echo Waiting %INITIAL_DELAY% seconds for services to initialize before checking status...
@@ -88,7 +98,7 @@ if !RETRY_COUNT! LSS %MAX_RETRIES% (
 :START_GATEWAY
 echo.
 echo [+] All core services are ready. Starting API Gateway...
-start "HRM Gateway :%GATEWAY_PORT%"    cmd /k dotnet run --project ApiGateways/HRM.Assignment.ApiGateway
+start "HRM Gateway :%GATEWAY_PORT%"    cmd /k dotnet run --no-build --project ApiGateways/HRM.Assignment.ApiGateway
 
 echo.
 echo ============================================================

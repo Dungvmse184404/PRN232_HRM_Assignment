@@ -1,3 +1,4 @@
+using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Infrastructure.Persistence;
 using HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
@@ -38,6 +39,10 @@ public static class DependencyInjection
         
         services.AddScoped<IResultRepository, ResultRepository>();
         services.AddScoped<IResultQueries, ResultQueries>();
+
+        // Publish-only for now (no Application/CQRS layer yet to host consumers).
+        // Add configureConsumers when Racing needs to react to UserRegistered/HorseDeleted (ADR-0005).
+        services.AddEventBus(configuration);
 
         return services;
     }

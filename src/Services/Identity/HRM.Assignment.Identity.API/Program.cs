@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using HRM.Assignment.Identity.API.Grpc;
 using HRM.Assignment.Identity.API.Middleware;
 using HRM.Assignment.Identity.Application;
 using HRM.Assignment.Identity.Infrastructure;
@@ -14,6 +15,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Application + Infrastructure composition roots.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// gRPC server (synchronous calls from other services, e.g. Horse -> UserLookup).
+// Hosted on its own HTTP/2 cleartext endpoint — see appsettings.json "Kestrel:Endpoints:Grpc".
+builder.Services.AddGrpc();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -70,6 +75,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGrpcService<UserLookupGrpcService>();
 
 // Apply migrations + seed the default admin at startup.
 await IdentityDbSeeder.SeedAsync(app.Services);
