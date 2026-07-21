@@ -1,0 +1,12 @@
+using FluentValidation;
+
+namespace HRM.Assignment.Racing.Application.Features.Tracks.CreateTrack;
+
+public sealed class CreateTrackValidator : AbstractValidator<CreateTrackCommand>
+{
+    public CreateTrackValidator()
+    {
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.LengthM).GreaterThan(0).WithMessage("Chiều dài đường đua phải lớn hơn 0.");
+    }
+}

@@ -32,6 +32,11 @@ internal sealed class RegisterHorseHandler(
         if (await entries.ExistsAsync(command.RaceId, command.HorseId, cancellationToken))
             return Result.Failure<RaceEntryDto>(RaceEntryErrors.AlreadyRegistered);
 
+        // Check max_horses (FR-13 TC02)
+        var existingEntries = await entries.GetByRaceIdAsync(command.RaceId, cancellationToken);
+        if (existingEntries.Count >= race.MaxHorses)
+            return Result.Failure<RaceEntryDto>(RaceErrors.Full);
+
         var entry = RaceEntry.Register(command.RaceId, command.HorseId, ownerUserId);
 
         entries.Add(entry);

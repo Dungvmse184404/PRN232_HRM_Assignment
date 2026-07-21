@@ -1,5 +1,6 @@
 using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
+using HRM.Assignment.Racing.Application.Features.Tournaments.ChangeTournamentStatus;
 using HRM.Assignment.Racing.Application.Features.Tournaments.CreateTournament;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentById;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournaments;
@@ -59,6 +60,15 @@ public sealed class TournamentsController(ISender sender) : ControllerBase
             id, request.Name, request.Description, request.Location,
             request.StartDate, request.EndDate, request.TotalPrizePool), cancellationToken);
         return result.ToActionResult("Đã cập nhật giải đấu.");
+    }
+
+    /// <summary>Admin changes tournament status: Draft → Published → Ongoing → Finished (FR-09).</summary>
+    [HttpPatch("{id:guid}/status")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> ChangeStatus(Guid id, ChangeStatusRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ChangeTournamentStatusCommand(id, request.Status), cancellationToken);
+        return result.ToActionResult("Đã cập nhật trạng thái giải đấu.");
     }
 
     /// <summary>Bảng xếp hạng giải đấu — theo ngựa (FR-30). Bất kỳ role nào cũng xem được.</summary>

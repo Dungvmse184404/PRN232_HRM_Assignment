@@ -1,5 +1,6 @@
 using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
+using HRM.Assignment.Racing.Infrastructure.Messaging.Consumers;
 using HRM.Assignment.Racing.Infrastructure.Persistence;
 using HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,13 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<RacingDbContext>());
 
         services.AddScoped<DomainEventDispatcher>();
-        services.AddEventBus(configuration);
+        services.AddEventBus(configuration, x =>
+        {
+            x.AddConsumer<HorseRegisteredConsumer>();
+            x.AddConsumer<HorseDeletedConsumer>();
+            x.AddConsumer<UserRegisteredConsumer>();
+            x.AddConsumer<UserRoleAssignedConsumer>();
+        });
 
         services.AddScoped<ITournamentRepository, TournamentRepository>();
         services.AddScoped<ITournamentQueries, TournamentQueries>();
@@ -39,13 +46,9 @@ public static class DependencyInjection
 
         services.AddScoped<IOfficiatingRepository, OfficiatingRepository>();
         services.AddScoped<IOfficiatingQueries, OfficiatingQueries>();
-        
+
         services.AddScoped<IResultRepository, ResultRepository>();
         services.AddScoped<IResultQueries, ResultQueries>();
-
-        // Publish-only for now (no Application/CQRS layer yet to host consumers).
-        // Add configureConsumers when Racing needs to react to UserRegistered/HorseDeleted (ADR-0005).
-        services.AddEventBus(configuration);
 
         return services;
     }

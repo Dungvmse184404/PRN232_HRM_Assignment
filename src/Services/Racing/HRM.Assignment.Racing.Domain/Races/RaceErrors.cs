@@ -1,3 +1,4 @@
+using HRM.Assignment.Racing.Domain.Races;
 using HRM.Assignment.BuildingBlocks.Domain.Results;
 
 namespace HRM.Assignment.Racing.Domain.Races;
@@ -18,4 +19,10 @@ public static class RaceErrors
 
     public static readonly Error TrackNotFound =
         new("Race.TrackNotFound", "Không tìm thấy đường đua.");
+
+    public static readonly Error TimeConflict =
+        new("Race.TimeConflict", "Đã có cuộc đua trên đường đua này trong khung giờ này.");
+
+    public static readonly Error DuplicateRounds =
+        new("Race.DuplicateRounds", "Số thứ tự vòng đua không được trùng nhau.");
 }

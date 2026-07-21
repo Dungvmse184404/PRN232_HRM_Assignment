@@ -43,6 +43,15 @@ public sealed record UpdateRaceRequest(
 // ---- Race Entry ----
 public sealed record RegisterHorseRequest(Guid RaceId, Guid HorseId);
 
+// ---- Track ----
+public sealed record CreateTrackRequest(string Name, int LengthM, string? SurfaceType, string? Location);
+
+// ---- Race Status ----
+public sealed record ChangeRaceStatusRequest(RaceStatus Status);
+
+// ---- Tournament Status ----
+public sealed record ChangeStatusRequest(TournamentStatus Status);
+
 // ---- Jockey & Lời mời điều khiển (FR-16, FR-19, FR-22) ----
 public sealed record SendInvitationRequest(
     Guid RaceId,

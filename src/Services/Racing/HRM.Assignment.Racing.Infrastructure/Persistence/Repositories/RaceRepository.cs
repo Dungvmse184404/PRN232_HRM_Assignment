@@ -11,5 +11,19 @@ internal sealed class RaceRepository(RacingDbContext context) : IRaceRepository
             .Include(r => r.Rounds)
             .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
+    public Task<bool> IsOverlappingAsync(Guid trackId, DateTime scheduledStart, DateTime? scheduledEnd, Guid? excludeRaceId = null, CancellationToken cancellationToken = default)
+    {
+        var query = context.Races.Where(r => r.TrackId == trackId);
+
+        if (excludeRaceId.HasValue)
+            query = query.Where(r => r.Id != excludeRaceId.Value);
+
+        // Overlap: existing race starts before new race ends AND new race starts before existing race ends
+        var effectiveEnd = scheduledEnd ?? scheduledStart.AddHours(2);
+        return query.AnyAsync(r =>
+            r.ScheduledStart < effectiveEnd &&
+            scheduledStart < (r.ScheduledEnd ?? r.ScheduledStart.AddHours(2)), cancellationToken);
+    }
+
     public void Add(Race race) => context.Races.Add(race);
 }

@@ -1,5 +1,6 @@
 using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
+using HRM.Assignment.Racing.Application.Features.RaceEntries.ApproveEntry;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.ConfirmHorseEntry;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.GetHorseSchedule;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.RegisterHorse;
@@ -38,6 +39,15 @@ public sealed class RaceEntriesController(ISender sender) : ControllerBase
         var result = await sender.Send(
             new GetHorseScheduleQuery(raceId, horseId, status, pageNumber, pageSize), cancellationToken);
         return result.ToActionResult();
+    }
+
+    /// <summary>Admin approves a race entry (Registered → Approved) so Owner can confirm (FR-13/15).</summary>
+    [HttpPost("{id:guid}/approve")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ApproveEntryCommand(id), cancellationToken);
+        return result.ToActionResult("Đã duyệt đăng ký tham gia.");
     }
 
     /// <summary>Horse Owner confirms their horse's participation (FR-15).</summary>

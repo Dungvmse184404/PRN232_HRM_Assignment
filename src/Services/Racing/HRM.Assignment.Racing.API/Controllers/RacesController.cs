@@ -1,5 +1,6 @@
 using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
+using HRM.Assignment.Racing.Application.Features.Races.ChangeRaceStatus;
 using HRM.Assignment.Racing.Application.Features.Races.CreateRace;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceById;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceLiveStatus;
@@ -63,6 +64,15 @@ public sealed class RacesController(ISender sender) : ControllerBase
             id, request.Name, request.ScheduledStart, request.ScheduledEnd,
             request.DistanceM, request.MaxHorses, request.RegistrationDeadline), cancellationToken);
         return result.ToActionResult("Đã cập nhật cuộc đua.");
+    }
+
+    /// <summary>Admin changes race status: Scheduled → RegistrationOpen → RegistrationClosed → Ongoing → Finished (FR-10).</summary>
+    [HttpPatch("{id:guid}/status")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> ChangeStatus(Guid id, ChangeRaceStatusRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ChangeRaceStatusCommand(id, request.Status), cancellationToken);
+        return result.ToActionResult("Đã cập nhật trạng thái cuộc đua.");
     }
 
     /// <summary>Xem kết quả cuộc đua (FR-30). Spectator chỉ xem khi đã công bố; Admin/referee được phân công xem được cả bản chưa công bố.</summary>

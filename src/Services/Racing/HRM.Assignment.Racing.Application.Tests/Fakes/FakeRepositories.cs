@@ -15,6 +15,9 @@ internal sealed class FakeRaceRepository : IRaceRepository
     public Task<Race?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         Task.FromResult(Races.FirstOrDefault(r => r.Id == id));
 
+    public Task<bool> IsOverlappingAsync(Guid trackId, DateTime scheduledStart, DateTime? scheduledEnd, Guid? excludeRaceId = null, CancellationToken cancellationToken = default) =>
+        Task.FromResult(false);
+
     public void Add(Race race) => Races.Add(race);
 }
 
