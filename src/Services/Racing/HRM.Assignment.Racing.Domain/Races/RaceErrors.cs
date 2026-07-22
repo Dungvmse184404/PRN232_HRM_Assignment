@@ -1,3 +1,4 @@
+using HRM.Assignment.Racing.Domain.Enums;
 using HRM.Assignment.Racing.Domain.Races;
 using HRM.Assignment.BuildingBlocks.Domain.Results;
 
@@ -25,4 +26,15 @@ public static class RaceErrors
 
     public static readonly Error DuplicateRounds =
         new("Race.DuplicateRounds", "Số thứ tự vòng đua không được trùng nhau.");
+
+    public static Error InvalidStatusTransition(RaceStatus from, RaceStatus to) =>
+        new("Race.InvalidStatusTransition",
+            $"Không thể chuyển trạng thái cuộc đua từ '{from}' sang '{to}'.");
+
+    public static Error InvalidStatus(RaceStatus status) =>
+        new("Race.InvalidStatus",
+            $"Không thể thực hiện hành động khi cuộc đua đang ở trạng thái '{status}'.");
+
+    public static readonly Error CannotDelete =
+        new("Race.CannotDelete", "Chỉ có thể xóa cuộc đua khi đang ở trạng thái đã lên lịch và chưa có đăng ký tham gia.");
 }

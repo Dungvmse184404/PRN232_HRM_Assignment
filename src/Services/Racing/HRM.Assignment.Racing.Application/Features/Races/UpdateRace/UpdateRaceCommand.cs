@@ -1,4 +1,5 @@
 using HRM.Assignment.Racing.Application.Common.Messaging;
+using HRM.Assignment.Racing.Application.Features.Races.CreateRace;
 
 namespace HRM.Assignment.Racing.Application.Features.Races.UpdateRace;
 
@@ -9,4 +10,5 @@ public sealed record UpdateRaceCommand(
     DateTime? ScheduledEnd,
     int DistanceM,
     int MaxHorses,
-    DateTime? RegistrationDeadline) : ICommand;
+    DateTime? RegistrationDeadline,
+    IReadOnlyList<CreateRaceRoundItem> Rounds) : ICommand;

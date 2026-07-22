@@ -65,16 +65,12 @@ internal sealed class CreateRaceHandler(
         races.Add(race);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return await MapToDto(races, race.Id, cancellationToken);
-    }
-
-    internal static async Task<RaceDto> MapToDto(IRaceRepository races, Guid raceId, CancellationToken ct)
-    {
-        var r = (await races.GetByIdAsync(raceId, ct))!;
+        // m6 fix: enrich TournamentName/TrackName trong response thay vì trả "".
+        // tournament/track đã được fetch ở đầu handler để validate -> dùng lại.
         return new RaceDto(
-            r.Id, r.TournamentId, "", r.TrackId, "",
-            r.Name, r.ScheduledStart, r.ScheduledEnd, r.DistanceM, r.MaxHorses,
-            0, r.RegistrationDeadline, (short)r.Status, r.Status.ToString(), r.CreatedAtUtc,
-            r.Rounds.Select(RaceRoundDto.FromRound).ToArray());
+            race.Id, race.TournamentId, tournament?.Name ?? "", race.TrackId, track?.Name ?? "",
+            race.Name, race.ScheduledStart, race.ScheduledEnd, race.DistanceM, race.MaxHorses,
+            0, race.RegistrationDeadline, (short)race.Status, race.Status.ToString(), race.CreatedAtUtc,
+            race.Rounds.Select(RaceRoundDto.FromRound).ToArray());
     }
 }

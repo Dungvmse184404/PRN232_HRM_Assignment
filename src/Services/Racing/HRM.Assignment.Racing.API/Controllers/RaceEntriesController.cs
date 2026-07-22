@@ -4,6 +4,8 @@ using HRM.Assignment.Racing.Application.Features.RaceEntries.ApproveEntry;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.ConfirmHorseEntry;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.GetHorseSchedule;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.RegisterHorse;
+using HRM.Assignment.Racing.Application.Features.RaceEntries.RejectEntry;
+using HRM.Assignment.Racing.Application.Features.RaceEntries.WithdrawEntry;
 using HRM.Assignment.Racing.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -26,7 +28,7 @@ public sealed class RaceEntriesController(ISender sender) : ControllerBase
         return result.ToActionResult("Đã đăng ký ngựa tham gia cuộc đua.");
     }
 
-    /// <summary>View race entries / horse schedule (FR-14).</summary>
+    /// <summary>View race entries / horse schedule (FR-14). Scoped by role in handler.</summary>
     [HttpGet]
     public async Task<IActionResult> GetEntries(
         [FromQuery] Guid? raceId,
@@ -41,7 +43,7 @@ public sealed class RaceEntriesController(ISender sender) : ControllerBase
         return result.ToActionResult();
     }
 
-    /// <summary>Admin approves a race entry (Registered → Approved) so Owner can confirm (FR-13/15).</summary>
+    /// <summary>Admin approves a race entry (Registered → Approved) so Owner can confirm (FR-15).</summary>
     [HttpPost("{id:guid}/approve")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
@@ -50,12 +52,30 @@ public sealed class RaceEntriesController(ISender sender) : ControllerBase
         return result.ToActionResult("Đã duyệt đăng ký tham gia.");
     }
 
-    /// <summary>Horse Owner confirms their horse's participation (FR-15).</summary>
+    /// <summary>Admin rejects a race entry (Registered → Rejected) (FR-15).</summary>
+    [HttpPost("{id:guid}/reject")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Reject(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new RejectEntryCommand(id), cancellationToken);
+        return result.ToActionResult("Đã từ chối đăng ký tham gia.");
+    }
+
+    /// <summary>Horse Owner confirms their horse's participation (Approved → Confirmed) (FR-15).</summary>
     [HttpPost("{id:guid}/confirm")]
     [Authorize(Roles = "HorseOwner")]
     public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new ConfirmHorseEntryCommand(id), cancellationToken);
         return result.ToActionResult("Đã xác nhận tham gia.");
+    }
+
+    /// <summary>Horse Owner withdraws their entry (Registered/Approved → Withdrawn) (FR-15).</summary>
+    [HttpPost("{id:guid}/withdraw")]
+    [Authorize(Roles = "HorseOwner")]
+    public async Task<IActionResult> Withdraw(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new WithdrawEntryCommand(id), cancellationToken);
+        return result.ToActionResult("Đã rút đăng ký tham gia.");
     }
 }

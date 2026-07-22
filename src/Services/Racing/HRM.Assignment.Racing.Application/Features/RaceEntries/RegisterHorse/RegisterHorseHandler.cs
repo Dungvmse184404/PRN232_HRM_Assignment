@@ -12,6 +12,7 @@ internal sealed class RegisterHorseHandler(
     IRaceRepository races,
     IRaceEntryRepository entries,
     ICurrentUser currentUser,
+    IHorseLookupClient horseLookup,
     IUnitOfWork unitOfWork) : ICommandHandler<RegisterHorseCommand, RaceEntryDto>
 {
     public async Task<Result<RaceEntryDto>> Handle(RegisterHorseCommand command, CancellationToken cancellationToken)
@@ -23,7 +24,9 @@ internal sealed class RegisterHorseHandler(
         if (race is null)
             return Result.Failure<RaceEntryDto>(RaceErrors.NotFound(command.RaceId));
 
-        if (race.Status != RaceStatus.RegistrationOpen && race.Status != RaceStatus.Scheduled)
+        // C3 fix: chỉ cho đăng ký khi race đang mở đăng ký (RegistrationOpen).
+        // Trước đây cho phép cả Scheduled (mới tạo, chưa mở đăng ký) -> owner bypass registration window.
+        if (race.Status != RaceStatus.RegistrationOpen)
             return Result.Failure<RaceEntryDto>(RaceErrors.NotScheduled);
 
         if (race.RegistrationDeadline.HasValue && DateTime.UtcNow > race.RegistrationDeadline.Value)
@@ -36,6 +39,18 @@ internal sealed class RegisterHorseHandler(
         var existingEntries = await entries.GetByRaceIdAsync(command.RaceId, cancellationToken);
         if (existingEntries.Count >= race.MaxHorses)
             return Result.Failure<RaceEntryDto>(RaceErrors.Full);
+
+        // C1 fix: verify quyền sở hữu ngựa qua gRPC HorseLookup (ADR-0006).
+        // Trước đây không check -> bất kỳ HorseOwner nào cũng đăng ký được ngựa của người khác.
+        var horses = await horseLookup.GetHorsesByIdsAsync(new[] { command.HorseId }, cancellationToken);
+        if (!horses.TryGetValue(command.HorseId, out var horse))
+            return Result.Failure<RaceEntryDto>(new Error("Horse.NotFound", $"Không tìm thấy ngựa '{command.HorseId}'."));
+
+        if (!horse.IsActive)
+            return Result.Failure<RaceEntryDto>(new Error("Horse.Inactive", "Ngựa này đã bị vô hiệu hóa, không thể tham gia cuộc đua."));
+
+        if (horse.OwnerUserId != ownerUserId)
+            return Result.Failure<RaceEntryDto>(RaceEntryErrors.NotOwner);
 
         var entry = RaceEntry.Register(command.RaceId, command.HorseId, ownerUserId);
 

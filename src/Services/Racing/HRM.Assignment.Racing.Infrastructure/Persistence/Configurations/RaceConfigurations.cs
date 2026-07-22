@@ -24,6 +24,9 @@ internal sealed class RaceConfiguration : IEntityTypeConfiguration<Race>
         b.Property(x => x.RegistrationDeadline).HasColumnName("registration_deadline");
         b.Property(x => x.Status).HasColumnName("status").HasConversion<short>().IsRequired();
         b.Property(x => x.CreatedAtUtc).HasColumnName("created_at").IsRequired();
+        b.Property(x => x.IsActive).HasColumnName("is_active").IsRequired().HasDefaultValue(true);
+
+        b.HasQueryFilter(x => x.IsActive);
 
         b.HasOne<Tournament>().WithMany().HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne<Track>().WithMany().HasForeignKey(x => x.TrackId).OnDelete(DeleteBehavior.Restrict);

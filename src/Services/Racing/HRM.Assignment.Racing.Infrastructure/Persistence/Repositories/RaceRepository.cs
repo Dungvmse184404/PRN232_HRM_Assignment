@@ -25,5 +25,8 @@ internal sealed class RaceRepository(RacingDbContext context) : IRaceRepository
             scheduledStart < (r.ScheduledEnd ?? r.ScheduledStart.AddHours(2)), cancellationToken);
     }
 
+    public Task<int> CountEntriesAsync(Guid raceId, CancellationToken cancellationToken = default) =>
+        context.RaceEntries.CountAsync(e => e.RaceId == raceId, cancellationToken);
+
     public void Add(Race race) => context.Races.Add(race);
 }

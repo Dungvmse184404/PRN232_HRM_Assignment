@@ -400,6 +400,12 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("distance_m");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
                     b.Property<int>("MaxHorses")
                         .HasColumnType("integer")
                         .HasColumnName("max_horses");
@@ -598,6 +604,12 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date")
                         .HasColumnName("end_date");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
 
                     b.Property<string>("Location")
                         .HasMaxLength(200)

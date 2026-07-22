@@ -109,9 +109,9 @@ public sealed class JockeysController(ISender sender) : ControllerBase
         return result.ToActionResult();
     }
 
-    /// <summary>Quản lý danh sách jockey toàn hệ thống (FR-22). Admin only.</summary>
+    /// <summary>Danh sách jockey toàn hệ thống. Admin: quản lý; HorseOwner: chọn để mời (FR-16/FR-22).</summary>
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,HorseOwner")]
     public async Task<IActionResult> GetAllJockeys(
         [FromQuery] string? search,
         [FromQuery] JockeyStatus? status,

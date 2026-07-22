@@ -24,6 +24,9 @@ internal sealed class TournamentConfiguration : IEntityTypeConfiguration<Tournam
         b.Property(x => x.CreatedBy).HasColumnName("created_by").IsRequired();
         b.Property(x => x.CreatedAtUtc).HasColumnName("created_at").IsRequired();
         b.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at");
+        b.Property(x => x.IsActive).HasColumnName("is_active").IsRequired().HasDefaultValue(true);
+
+        b.HasQueryFilter(x => x.IsActive);
     }
 }
 

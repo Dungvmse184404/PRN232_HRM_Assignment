@@ -5,7 +5,7 @@ using HRM.Assignment.Racing.Domain.Races.Events;
 namespace HRM.Assignment.Racing.Domain.Races;
 
 /// <summary>A single race within a tournament, run on a track (FR-10/12).</summary>
-public sealed class Race : AggregateRoot<Guid>
+public sealed class Race : AggregateRoot<Guid>, ISoftDeletable
 {
     private readonly List<RaceRound> _rounds = new();
 
@@ -19,6 +19,7 @@ public sealed class Race : AggregateRoot<Guid>
     public DateTime? RegistrationDeadline { get; private set; }
     public RaceStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
+    public bool IsActive { get; private set; } = true;
 
     public IReadOnlyCollection<RaceRound> Rounds => _rounds.AsReadOnly();
 
@@ -56,9 +57,35 @@ public sealed class Race : AggregateRoot<Guid>
 
     public void AddRound(RaceRound round) => _rounds.Add(round);
 
-    public void ChangeStatus(RaceStatus status) => Status = status;
+    /// <summary>Remove a round from the race (FR-10 cập nhật vòng đua).</summary>
+    public void RemoveRound(RaceRound round) => _rounds.Remove(round);
+
+    /// <summary>
+    /// C2 fix: enforce race lifecycle state machine.
+    /// Scheduled → RegistrationOpen | Cancelled; RegistrationOpen → RegistrationClosed | Cancelled;
+    /// RegistrationClosed → Ongoing; Ongoing → Finished. Finished/Cancelled là terminal.
+    /// </summary>
+    public void ChangeStatus(RaceStatus next)
+    {
+        if (!CanTransitionTo(next))
+            throw new InvalidOperationException(
+                $"Không thể chuyển trạng thái cuộc đua từ '{Status}' sang '{next}'.");
+        Status = next;
+    }
+
+    public bool CanTransitionTo(RaceStatus next) => Status switch
+    {
+        RaceStatus.Scheduled => next is RaceStatus.RegistrationOpen or RaceStatus.Cancelled,
+        RaceStatus.RegistrationOpen => next is RaceStatus.RegistrationClosed or RaceStatus.Cancelled,
+        RaceStatus.RegistrationClosed => next is RaceStatus.Ongoing,
+        RaceStatus.Ongoing => next is RaceStatus.Finished,
+        _ => false
+    };
 
     public void OpenRegistration() => Status = RaceStatus.RegistrationOpen;
+
+    /// <summary>Soft-delete (FR-09/10 quản lý). Chỉ cho phép khi chưa bắt đầu.</summary>
+    public void Deactivate() => IsActive = false;
 
     /// <summary>
     /// Records that this race's results have been published (FR-29). Race itself has

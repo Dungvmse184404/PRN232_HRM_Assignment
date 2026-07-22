@@ -2,6 +2,7 @@ using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
 using HRM.Assignment.Racing.Application.Features.Tournaments.ChangeTournamentStatus;
 using HRM.Assignment.Racing.Application.Features.Tournaments.CreateTournament;
+using HRM.Assignment.Racing.Application.Features.Tournaments.DeleteTournament;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentById;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournaments;
 using HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentStandings;
@@ -69,6 +70,15 @@ public sealed class TournamentsController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new ChangeTournamentStatusCommand(id, request.Status), cancellationToken);
         return result.ToActionResult("Đã cập nhật trạng thái giải đấu.");
+    }
+
+    /// <summary>Admin soft-deletes a Draft tournament (FR-09). Race phải = 0.</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteTournamentCommand(id), cancellationToken);
+        return result.ToActionResult("Đã xóa giải đấu.");
     }
 
     /// <summary>Bảng xếp hạng giải đấu — theo ngựa (FR-30). Bất kỳ role nào cũng xem được.</summary>

@@ -31,6 +31,10 @@ public sealed class PublishRaceResultsHandlerTests
 
         var tournamentId = Guid.NewGuid();
         var race = Race.Create(tournamentId, Guid.NewGuid(), "Race 1", DateTime.UtcNow, null, 1000, 8, null);
+        // State machine: Scheduled → RegistrationOpen → RegistrationClosed → Ongoing → Finished (C2 fix).
+        race.ChangeStatus(RaceStatus.RegistrationOpen);
+        race.ChangeStatus(RaceStatus.RegistrationClosed);
+        race.ChangeStatus(RaceStatus.Ongoing);
         race.ChangeStatus(RaceStatus.Finished);
         races.Races.Add(race);
 

@@ -2,6 +2,7 @@ using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
 using HRM.Assignment.Racing.Application.Features.Races.ChangeRaceStatus;
 using HRM.Assignment.Racing.Application.Features.Races.CreateRace;
+using HRM.Assignment.Racing.Application.Features.Races.DeleteRace;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceById;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceLiveStatus;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaces;
@@ -55,15 +56,25 @@ public sealed class RacesController(ISender sender) : ControllerBase
         return result.ToActionResult("Đã tạo cuộc đua.");
     }
 
-    /// <summary>Admin updates a race (FR-10).</summary>
+    /// <summary>Admin updates a race (FR-10) — bao gồm đồng bộ danh sách vòng đua.</summary>
     [HttpPut("{id:guid}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(Guid id, UpdateRaceRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new UpdateRaceCommand(
             id, request.Name, request.ScheduledStart, request.ScheduledEnd,
-            request.DistanceM, request.MaxHorses, request.RegistrationDeadline), cancellationToken);
+            request.DistanceM, request.MaxHorses, request.RegistrationDeadline,
+            request.Rounds ?? new List<CreateRaceRoundItem>()), cancellationToken);
         return result.ToActionResult("Đã cập nhật cuộc đua.");
+    }
+
+    /// <summary>Admin soft-deletes a Scheduled race with no entries (FR-09/10).</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteRaceCommand(id), cancellationToken);
+        return result.ToActionResult("Đã xóa cuộc đua.");
     }
 
     /// <summary>Admin changes race status: Scheduled → RegistrationOpen → RegistrationClosed → Ongoing → Finished (FR-10).</summary>

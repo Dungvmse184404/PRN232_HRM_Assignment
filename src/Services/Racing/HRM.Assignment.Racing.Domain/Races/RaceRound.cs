@@ -24,4 +24,11 @@ public sealed class RaceRound : AggregateRoot<Guid>
     }
 
     public void ChangeStatus(RoundStatus status) => Status = status;
+
+    /// <summary>Update editable fields of a round (FR-10 cập nhật vòng đua).</summary>
+    public void UpdateDetails(string? name, DateTime? scheduledTime)
+    {
+        Name = name;
+        ScheduledTime = scheduledTime;
+    }
 }

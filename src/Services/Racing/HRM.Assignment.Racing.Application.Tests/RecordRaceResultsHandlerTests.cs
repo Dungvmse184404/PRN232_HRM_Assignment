@@ -28,6 +28,11 @@ public sealed class RecordRaceResultsHandlerTests
     private static Race CreateFinishedRace(FakeRaceRepository repo, Guid tournamentId, Guid trackId)
     {
         var race = Race.Create(tournamentId, trackId, "Race 1", DateTime.UtcNow, null, 1000, 8, null);
+        // State machine: Scheduled → RegistrationOpen → RegistrationClosed → Ongoing → Finished.
+        // (Domain invariant được thêm ở C2 fix — test phải đi qua đúng lifecycle.)
+        race.ChangeStatus(RaceStatus.RegistrationOpen);
+        race.ChangeStatus(RaceStatus.RegistrationClosed);
+        race.ChangeStatus(RaceStatus.Ongoing);
         race.ChangeStatus(RaceStatus.Finished);
         repo.Races.Add(race);
         return race;

@@ -38,7 +38,8 @@ public sealed record UpdateRaceRequest(
     DateTime? ScheduledEnd,
     int DistanceM,
     int MaxHorses,
-    DateTime? RegistrationDeadline);
+    DateTime? RegistrationDeadline,
+    List<CreateRaceRoundItem>? Rounds);
 
 // ---- Race Entry ----
 public sealed record RegisterHorseRequest(Guid RaceId, Guid HorseId);

@@ -3,11 +3,13 @@ using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Application.Common.Messaging;
 using HRM.Assignment.Racing.Domain.Entries;
 using HRM.Assignment.Racing.Domain.Enums;
+using HRM.Assignment.Racing.Domain.Races;
 
 namespace HRM.Assignment.Racing.Application.Features.RaceEntries.ConfirmHorseEntry;
 
 internal sealed class ConfirmHorseEntryHandler(
     IRaceEntryRepository entries,
+    IRaceRepository races,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : ICommandHandler<ConfirmHorseEntryCommand>
 {
@@ -25,6 +27,15 @@ internal sealed class ConfirmHorseEntryHandler(
 
         if (entry.Status != EntryStatus.Approved)
             return Result.Failure(RaceEntryErrors.WrongStatus);
+
+        // #3 fix: chặn confirm khi race đã Ongoing/Finished/Cancelled.
+        // Trước đây không check -> owner confirm được entry của race đã kết thúc -> data inconsistent.
+        var race = await races.GetByIdAsync(entry.RaceId, cancellationToken);
+        if (race is null)
+            return Result.Failure(RaceErrors.NotFound(entry.RaceId));
+
+        if (race.Status is RaceStatus.Ongoing or RaceStatus.Finished or RaceStatus.Cancelled)
+            return Result.Failure(RaceErrors.InvalidStatus(race.Status));
 
         entry.Confirm();
         await unitOfWork.SaveChangesAsync(cancellationToken);

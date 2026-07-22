@@ -25,9 +25,12 @@ internal sealed class GetHorseScheduleHandler(
         var pageNumber = query.PageNumber < 1 ? 1 : query.PageNumber;
         var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
 
-        // When filtering by raceId, return entries for that race (any user).
-        // Otherwise keep FR-14 behavior: scope to the current owner.
-        var ownerUserId = query.RaceId.HasValue ? null : currentUser.UserId;
+        // Scope theo role:
+        // - Admin / RaceReferee: xem toàn bộ entries (phục vụ trang /admin/entries, giám sát).
+        // - HorseOwner / các role khác: chỉ xem entries của chính mình.
+        // Áp dụng cả khi có raceId (M1 cũ) lẫn không có raceId (#4 fix — Admin duyệt entries).
+        var isAdminOrReferee = currentUser.IsInRole("Admin") || currentUser.IsInRole("RaceReferee");
+        var ownerUserId = isAdminOrReferee ? null : currentUser.UserId;
 
         var page = await queries.GetEntriesAsync(
             raceId: query.RaceId,

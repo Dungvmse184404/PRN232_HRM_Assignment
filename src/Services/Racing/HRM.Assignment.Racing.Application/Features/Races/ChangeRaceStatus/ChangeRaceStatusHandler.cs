@@ -16,6 +16,10 @@ internal sealed class ChangeRaceStatusHandler(
         if (race is null)
             return Result.Failure(RaceErrors.NotFound(command.RaceId));
 
+        // C2 fix: validate race lifecycle qua domain guard (state machine).
+        if (!race.CanTransitionTo(command.Status))
+            return Result.Failure(RaceErrors.InvalidStatusTransition(race.Status, command.Status));
+
         race.ChangeStatus(command.Status);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

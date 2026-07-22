@@ -17,6 +17,11 @@ internal sealed class UpdateTournamentHandler(
         if (tournament is null)
             return Result.Failure<TournamentDto>(TournamentErrors.NotFound(command.TournamentId));
 
+        // M3 fix: chặn sửa giải khi đã Ongoing/Finished/Cancelled (giống UpdateRaceHandler).
+        // Trước đây cho phép sửa mọi trạng thái -> thay đổi tên/ngày/thưởng sau khi giải đã kết thúc.
+        if (tournament.Status is TournamentStatus.Ongoing or TournamentStatus.Finished or TournamentStatus.Cancelled)
+            return Result.Failure<TournamentDto>(TournamentErrors.AlreadyStarted);
+
         tournament.UpdateDetails(
             command.Name.Trim(),
             string.IsNullOrWhiteSpace(command.Description) ? null : command.Description.Trim(),
