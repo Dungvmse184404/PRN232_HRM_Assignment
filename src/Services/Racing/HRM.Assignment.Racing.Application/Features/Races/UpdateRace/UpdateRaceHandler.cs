@@ -18,7 +18,7 @@ internal sealed class UpdateRaceHandler(
 
         // Prevent editing race that is ongoing, finished, or cancelled
         if (race.Status is RaceStatus.Ongoing or RaceStatus.Finished or RaceStatus.Cancelled)
-            return Result.Failure(new Error("Race.InvalidStatus", "Không thể sửa cuộc đua đang diễn ra, đã kết thúc hoặc đã hủy."));
+            return Result.Failure(RaceErrors.InvalidStatusForEdit);
 
         race.UpdateDetails(
             command.Name.Trim(),

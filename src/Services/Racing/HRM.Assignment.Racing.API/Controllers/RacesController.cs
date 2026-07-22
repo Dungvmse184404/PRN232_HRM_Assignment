@@ -1,11 +1,14 @@
 using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
+using HRM.Assignment.Racing.Application.Features.Races.AddRaceRound;
 using HRM.Assignment.Racing.Application.Features.Races.ChangeRaceStatus;
 using HRM.Assignment.Racing.Application.Features.Races.CreateRace;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceById;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaceLiveStatus;
 using HRM.Assignment.Racing.Application.Features.Races.GetRaces;
+using HRM.Assignment.Racing.Application.Features.Races.RemoveRaceRound;
 using HRM.Assignment.Racing.Application.Features.Races.UpdateRace;
+using HRM.Assignment.Racing.Application.Features.Races.UpdateRaceRound;
 using HRM.Assignment.Racing.Application.Features.Results.GetRaceResults;
 using HRM.Assignment.Racing.Domain.Enums;
 using MediatR;
@@ -89,5 +92,35 @@ public sealed class RacesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new GetRaceLiveStatusQuery(raceId), cancellationToken);
         return result.ToActionResult();
+    }
+
+    /// <summary>Admin thêm 1 vòng đua vào cuộc đua đã tồn tại (FR-10).</summary>
+    [HttpPost("{raceId:guid}/rounds")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> AddRound(Guid raceId, AddRaceRoundRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new AddRaceRoundCommand(raceId, request.RoundNumber, request.Name, request.ScheduledTime), cancellationToken);
+        return result.ToActionResult("Đã thêm vòng đua.");
+    }
+
+    /// <summary>Admin sửa 1 vòng đua (FR-10).</summary>
+    [HttpPut("{raceId:guid}/rounds/{roundId:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateRound(
+        Guid raceId, Guid roundId, UpdateRaceRoundRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new UpdateRaceRoundCommand(
+            raceId, roundId, request.RoundNumber, request.Name, request.ScheduledTime), cancellationToken);
+        return result.ToActionResult("Đã cập nhật vòng đua.");
+    }
+
+    /// <summary>Admin xóa 1 vòng đua (FR-10).</summary>
+    [HttpDelete("{raceId:guid}/rounds/{roundId:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> RemoveRound(Guid raceId, Guid roundId, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new RemoveRaceRoundCommand(raceId, roundId), cancellationToken);
+        return result.ToActionResult("Đã xóa vòng đua.");
     }
 }

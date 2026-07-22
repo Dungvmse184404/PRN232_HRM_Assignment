@@ -1,6 +1,9 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using HRM.Assignment.Prediction.API.Common;
+using HRM.Assignment.Prediction.API.Middleware;
 using HRM.Assignment.Prediction.Application;
+using HRM.Assignment.Prediction.Application.Common.Abstractions;
 using HRM.Assignment.Prediction.Infrastructure;
 using HRM.Assignment.Prediction.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -11,6 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -56,6 +62,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

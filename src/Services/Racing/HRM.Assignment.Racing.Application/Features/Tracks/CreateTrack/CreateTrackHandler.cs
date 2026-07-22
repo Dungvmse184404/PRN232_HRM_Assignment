@@ -1,15 +1,16 @@
 using HRM.Assignment.BuildingBlocks.Domain.Results;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Application.Common.Messaging;
+using HRM.Assignment.Racing.Application.Common.Models;
 using HRM.Assignment.Racing.Domain.Tracks;
 
 namespace HRM.Assignment.Racing.Application.Features.Tracks.CreateTrack;
 
 internal sealed class CreateTrackHandler(
     ITrackRepository tracks,
-    IUnitOfWork unitOfWork) : ICommandHandler<CreateTrackCommand>
+    IUnitOfWork unitOfWork) : ICommandHandler<CreateTrackCommand, TrackDto>
 {
-    public async Task<Result> Handle(CreateTrackCommand command, CancellationToken cancellationToken)
+    public async Task<Result<TrackDto>> Handle(CreateTrackCommand command, CancellationToken cancellationToken)
     {
         var track = Track.Create(
             command.Name.Trim(),
@@ -20,6 +21,6 @@ internal sealed class CreateTrackHandler(
         tracks.Add(track);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success();
+        return TrackDto.FromTrack(track);
     }
 }

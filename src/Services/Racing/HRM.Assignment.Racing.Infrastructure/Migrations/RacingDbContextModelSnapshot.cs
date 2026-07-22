@@ -691,6 +691,12 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
                     b.Property<int>("LengthM")
                         .HasColumnType("integer")
                         .HasColumnName("length_m");

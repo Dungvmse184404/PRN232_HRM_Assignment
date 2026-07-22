@@ -1,414 +1,134 @@
-using System.Security.Claims;
-using HRM.Assignment.Prediction.Domain.Predictions;
+using HRM.Assignment.Prediction.API.Common;
+using HRM.Assignment.Prediction.Application.Features.Admin.CreatePredictionConfig;
+using HRM.Assignment.Prediction.Application.Features.Admin.DisablePredictionConfig;
+using HRM.Assignment.Prediction.Application.Features.Admin.EnablePredictionConfig;
+using HRM.Assignment.Prediction.Application.Features.Admin.GetAllPredictions;
+using HRM.Assignment.Prediction.Application.Features.Admin.GetPredictionConfigs;
+using HRM.Assignment.Prediction.Application.Features.Admin.GradeRacePredictions;
+using HRM.Assignment.Prediction.Application.Features.Predictions.GetMyPredictions;
+using HRM.Assignment.Prediction.Application.Features.Predictions.GetMyRewards;
+using HRM.Assignment.Prediction.Application.Features.Predictions.GetRaceHorseBets;
+using HRM.Assignment.Prediction.Application.Features.Predictions.MarkRewardNotified;
+using HRM.Assignment.Prediction.Application.Features.Predictions.SubmitPrediction;
 using HRM.Assignment.Prediction.Domain.Predictions.Enums;
-using HRM.Assignment.Prediction.Infrastructure.Persistence;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PredictionEntity = HRM.Assignment.Prediction.Domain.Predictions.Prediction;
 
 namespace HRM.Assignment.Prediction.API.Controllers;
 
+/// <summary>Spectator đặt cược / dự đoán kết quả cuộc đua (FR-33..36).</summary>
 [ApiController]
 [Route("api/predictions")]
-public sealed class PredictionsController(PredictionDbContext db) : ControllerBase
+[Authorize]
+public sealed class PredictionsController(ISender sender) : ControllerBase
 {
-    // FR-33: Spectator dự đoán kết quả cuộc đua
+    /// <summary>Spectator đặt cược / dự đoán ngựa thắng (FR-33).</summary>
     [HttpPost]
     [Authorize(Roles = "Spectator")]
     public async Task<IActionResult> SubmitPrediction(
-        SubmitPredictionRequest request,
-        CancellationToken cancellationToken)
+        SubmitPredictionRequest request, CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var spectatorUserId))
-        {
-            return Unauthorized(new { message = "Không xác định được người dùng hiện tại." });
-        }
-
-        if (request.RaceId == Guid.Empty || request.PredictedWinnerHorseId == Guid.Empty)
-        {
-            return BadRequest(new { message = "RaceId và PredictedWinnerHorseId là bắt buộc." });
-        }
-
-        var config = await db.PredictionConfigs
-            .AsNoTracking()
-            .Where(x => x.RaceId == request.RaceId && x.IsActive)
-            .OrderByDescending(x => x.CreatedAtUtc)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (config is not null &&
-            config.PredictionDeadline is not null &&
-            DateTime.UtcNow > config.PredictionDeadline.Value)
-        {
-            return BadRequest(new { message = "Đã quá hạn dự đoán cho cuộc đua này." });
-        }
-
-        var alreadyPredicted = await db.Predictions.AnyAsync(
-            x => x.RaceId == request.RaceId && x.SpectatorUserId == spectatorUserId,
-            cancellationToken);
-
-        if (alreadyPredicted)
-        {
-            return Conflict(new { message = "Bạn đã dự đoán cho cuộc đua này rồi." });
-        }
-
-        var prediction = PredictionEntity.Submit(
-            request.RaceId,
-            spectatorUserId,
-            request.PredictedWinnerHorseId);
-
-        db.Predictions.Add(prediction);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return Ok(new
-        {
-            message = "Dự đoán kết quả cuộc đua thành công.",
-            predictionId = prediction.Id,
-            prediction.RaceId,
-            prediction.SpectatorUserId,
-            prediction.PredictedWinnerHorseId,
-            prediction.Status,
-            prediction.CreatedAtUtc
-        });
+        var result = await sender.Send(
+            new SubmitPredictionCommand(request.RaceId, request.PredictedWinnerHorseId), cancellationToken);
+        return result.ToActionResult("Đặt cược / dự đoán thành công.");
     }
 
-    // FR-34: Spectator theo dõi kết quả dự đoán của mình
+    /// <summary>Spectator theo dõi các dự đoán / cược của mình (FR-34).</summary>
     [HttpGet("me")]
     [Authorize(Roles = "Spectator")]
     public async Task<IActionResult> GetMyPredictions(CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var spectatorUserId))
-        {
-            return Unauthorized(new { message = "Không xác định được người dùng hiện tại." });
-        }
-
-        var rewards = await db.PredictionRewards
-            .AsNoTracking()
-            .Where(x => x.SpectatorUserId == spectatorUserId)
-            .ToListAsync(cancellationToken);
-
-        var predictions = await db.Predictions
-            .AsNoTracking()
-            .Where(x => x.SpectatorUserId == spectatorUserId)
-            .OrderByDescending(x => x.CreatedAtUtc)
-            .Select(x => new
-            {
-                predictionId = x.Id,
-                x.RaceId,
-                x.PredictedWinnerHorseId,
-                x.Status,
-                x.CreatedAtUtc,
-                x.LockedAtUtc
-            })
-            .ToListAsync(cancellationToken);
-
-        var result = predictions.Select(x =>
-        {
-            var reward = rewards.FirstOrDefault(r => r.PredictionId == x.predictionId);
-
-            return new
-            {
-                x.predictionId,
-                x.RaceId,
-                x.PredictedWinnerHorseId,
-                x.Status,
-                x.CreatedAtUtc,
-                x.LockedAtUtc,
-                reward = reward is null
-                    ? null
-                    : new
-                    {
-                        rewardId = reward.Id,
-                        reward.RewardType,
-                        reward.Amount,
-                        reward.Status,
-                        reward.CreatedAtUtc
-                    }
-            };
-        });
-
-        return Ok(result);
+        var result = await sender.Send(new GetMyPredictionsQuery(), cancellationToken);
+        return result.ToActionResult();
     }
 
-    // FR-35: Spectator xem thông báo thưởng dự đoán
+    /// <summary>Spectator xem thông báo thưởng dự đoán (FR-35).</summary>
     [HttpGet("me/rewards")]
     [Authorize(Roles = "Spectator")]
     public async Task<IActionResult> GetMyRewards(CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var spectatorUserId))
-        {
-            return Unauthorized(new { message = "Không xác định được người dùng hiện tại." });
-        }
-
-        var rewards = await db.PredictionRewards
-            .AsNoTracking()
-            .Where(x => x.SpectatorUserId == spectatorUserId)
-            .OrderByDescending(x => x.CreatedAtUtc)
-            .Select(x => new
-            {
-                rewardId = x.Id,
-                x.PredictionId,
-                x.RewardType,
-                x.Amount,
-                x.Status,
-                x.CreatedAtUtc
-            })
-            .ToListAsync(cancellationToken);
-
-        return Ok(rewards);
+        var result = await sender.Send(new GetMyRewardsQuery(), cancellationToken);
+        return result.ToActionResult();
     }
 
-    // FR-35: Spectator đánh dấu đã nhận thông báo thưởng
+    /// <summary>Spectator đánh dấu đã nhận thông báo thưởng (FR-35).</summary>
     [HttpPost("me/rewards/{rewardId:guid}/mark-notified")]
     [Authorize(Roles = "Spectator")]
     public async Task<IActionResult> MarkRewardAsNotified(Guid rewardId, CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var spectatorUserId))
-        {
-            return Unauthorized(new { message = "Không xác định được người dùng hiện tại." });
-        }
-
-        var reward = await db.PredictionRewards.FirstOrDefaultAsync(
-            x => x.Id == rewardId && x.SpectatorUserId == spectatorUserId,
-            cancellationToken);
-
-        if (reward is null)
-        {
-            return NotFound(new { message = "Không tìm thấy phần thưởng dự đoán." });
-        }
-
-        if (reward.Status == RewardStatus.Pending)
-        {
-            reward.ChangeStatus(RewardStatus.Notified);
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
-        return Ok(new { message = "Đã đánh dấu thông báo thưởng là đã nhận." });
+        var result = await sender.Send(new MarkRewardNotifiedCommand(rewardId), cancellationToken);
+        return result.ToActionResult("Đã đánh dấu thông báo thưởng là đã nhận.");
     }
 
-    // FR-36: Admin tạo cấu hình dự đoán cho cuộc đua
+    /// <summary>
+    /// "Xem ngựa đã đặt cược" — số lượt spectator dự đoán mỗi ngựa sẽ thắng trong 1 cuộc đua.
+    /// Bất kỳ role nào đã đăng nhập đều xem được (giống RacesController.GetById).
+    /// </summary>
+    [HttpGet("races/{raceId:guid}/horse-bets")]
+    public async Task<IActionResult> GetRaceHorseBets(Guid raceId, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetRaceHorseBetsQuery(raceId), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Admin tạo cấu hình dự đoán / cược cho 1 cuộc đua (FR-36).</summary>
     [HttpPost("admin/configs")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateConfig(
-        CreatePredictionConfigRequest request,
-        CancellationToken cancellationToken)
+        CreatePredictionConfigRequest request, CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var adminUserId))
-        {
-            return Unauthorized(new { message = "Không xác định được người dùng hiện tại." });
-        }
-
-        if (request.RaceId == Guid.Empty)
-        {
-            return BadRequest(new { message = "RaceId là bắt buộc." });
-        }
-
-        var hasActiveConfig = await db.PredictionConfigs.AnyAsync(
-            x => x.RaceId == request.RaceId && x.IsActive,
-            cancellationToken);
-
-        if (hasActiveConfig)
-        {
-            return Conflict(new { message = "Cuộc đua này đã có cấu hình dự đoán đang hoạt động." });
-        }
-
-        var config = PredictionConfig.Create(
-            request.RaceId,
-            request.Rules,
-            request.RewardType,
-            request.RewardValue,
-            request.PredictionDeadline,
-            adminUserId);
-
-        db.PredictionConfigs.Add(config);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return Ok(new
-        {
-            message = "Tạo cấu hình dự đoán thành công.",
-            configId = config.Id,
-            config.RaceId,
-            config.Rules,
-            config.RewardType,
-            config.RewardValue,
-            config.PredictionDeadline,
-            config.IsActive,
-            config.CreatedBy,
-            config.CreatedAtUtc
-        });
+        var result = await sender.Send(new CreatePredictionConfigCommand(
+            request.RaceId, request.Rules, request.RewardType,
+            request.RewardValue, request.PredictionDeadline), cancellationToken);
+        return result.ToActionResult("Tạo cấu hình dự đoán thành công.");
     }
 
-    // FR-36: Admin xem danh sách cấu hình dự đoán
+    /// <summary>Admin xem danh sách cấu hình dự đoán (FR-36).</summary>
     [HttpGet("admin/configs")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetConfigs(CancellationToken cancellationToken)
     {
-        var configs = await db.PredictionConfigs
-            .AsNoTracking()
-            .OrderByDescending(x => x.CreatedAtUtc)
-            .Select(x => new
-            {
-                configId = x.Id,
-                x.RaceId,
-                x.Rules,
-                x.RewardType,
-                x.RewardValue,
-                x.PredictionDeadline,
-                x.IsActive,
-                x.CreatedBy,
-                x.CreatedAtUtc
-            })
-            .ToListAsync(cancellationToken);
-
-        return Ok(configs);
+        var result = await sender.Send(new GetPredictionConfigsQuery(), cancellationToken);
+        return result.ToActionResult();
     }
 
-    // FR-36: Admin tắt cấu hình dự đoán
+    /// <summary>Admin tắt cấu hình dự đoán (FR-36).</summary>
     [HttpPatch("admin/configs/{configId:guid}/disable")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DisableConfig(Guid configId, CancellationToken cancellationToken)
     {
-        var config = await db.PredictionConfigs.FirstOrDefaultAsync(x => x.Id == configId, cancellationToken);
-
-        if (config is null)
-        {
-            return NotFound(new { message = "Không tìm thấy cấu hình dự đoán." });
-        }
-
-        config.Disable();
-        await db.SaveChangesAsync(cancellationToken);
-
-        return Ok(new { message = "Đã tắt cấu hình dự đoán." });
+        var result = await sender.Send(new DisablePredictionConfigCommand(configId), cancellationToken);
+        return result.ToActionResult("Đã tắt cấu hình dự đoán.");
     }
 
-    // FR-36: Admin bật lại cấu hình dự đoán
+    /// <summary>Admin bật lại cấu hình dự đoán (FR-36).</summary>
     [HttpPatch("admin/configs/{configId:guid}/enable")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> EnableConfig(Guid configId, CancellationToken cancellationToken)
     {
-        var config = await db.PredictionConfigs.FirstOrDefaultAsync(x => x.Id == configId, cancellationToken);
-
-        if (config is null)
-        {
-            return NotFound(new { message = "Không tìm thấy cấu hình dự đoán." });
-        }
-
-        config.Enable();
-        await db.SaveChangesAsync(cancellationToken);
-
-        return Ok(new { message = "Đã bật cấu hình dự đoán." });
+        var result = await sender.Send(new EnablePredictionConfigCommand(configId), cancellationToken);
+        return result.ToActionResult("Đã bật cấu hình dự đoán.");
     }
 
-    // FR-36: Admin xem toàn bộ dự đoán
+    /// <summary>Admin xem toàn bộ dự đoán / cược (FR-36).</summary>
     [HttpGet("admin")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAllPredictions(CancellationToken cancellationToken)
     {
-        var predictions = await db.Predictions
-            .AsNoTracking()
-            .OrderByDescending(x => x.CreatedAtUtc)
-            .Select(x => new
-            {
-                predictionId = x.Id,
-                x.RaceId,
-                x.SpectatorUserId,
-                x.PredictedWinnerHorseId,
-                x.Status,
-                x.CreatedAtUtc,
-                x.LockedAtUtc
-            })
-            .ToListAsync(cancellationToken);
-
-        return Ok(predictions);
+        var result = await sender.Send(new GetAllPredictionsQuery(), cancellationToken);
+        return result.ToActionResult();
     }
 
-    // FR-36 + FR-35: Admin chấm kết quả dự đoán và cấp thưởng cho người đoán đúng
+    /// <summary>Admin chấm kết quả dự đoán / cược và cấp thưởng cho người đoán đúng (FR-36 + FR-35).</summary>
     [HttpPost("admin/races/{raceId:guid}/grade")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GradeRacePredictions(
-        Guid raceId,
-        GradeRacePredictionsRequest request,
-        CancellationToken cancellationToken)
+        Guid raceId, GradeRacePredictionsRequest request, CancellationToken cancellationToken)
     {
-        if (request.WinningHorseId == Guid.Empty)
-        {
-            return BadRequest(new { message = "WinningHorseId là bắt buộc." });
-        }
-
-        var predictions = await db.Predictions
-            .Where(x => x.RaceId == raceId)
-            .ToListAsync(cancellationToken);
-
-        if (predictions.Count == 0)
-        {
-            return NotFound(new { message = "Chưa có dự đoán nào cho cuộc đua này." });
-        }
-
-        var config = await db.PredictionConfigs
-            .AsNoTracking()
-            .Where(x => x.RaceId == raceId && x.IsActive)
-            .OrderByDescending(x => x.CreatedAtUtc)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        var correctCount = 0;
-        var wrongCount = 0;
-        var rewardCreatedCount = 0;
-
-        foreach (var prediction in predictions)
-        {
-            var isCorrect = prediction.PredictedWinnerHorseId == request.WinningHorseId;
-            prediction.Grade(isCorrect);
-
-            if (isCorrect)
-            {
-                correctCount++;
-
-                var rewardExists = await db.PredictionRewards.AnyAsync(
-                    x => x.PredictionId == prediction.Id,
-                    cancellationToken);
-
-                if (!rewardExists && config is not null)
-                {
-                    var reward = PredictionReward.Grant(
-                        prediction.Id,
-                        prediction.SpectatorUserId,
-                        config.RewardType,
-                        config.RewardValue);
-
-                    db.PredictionRewards.Add(reward);
-                    rewardCreatedCount++;
-                }
-            }
-            else
-            {
-                wrongCount++;
-            }
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-
-        return Ok(new
-        {
-            message = "Chấm kết quả dự đoán thành công.",
-            raceId,
-            request.WinningHorseId,
-            totalPredictions = predictions.Count,
-            correctCount,
-            wrongCount,
-            rewardCreatedCount
-        });
-    }
-
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value =
-            User.FindFirstValue(ClaimTypes.NameIdentifier) ??
-            User.FindFirstValue("sub") ??
-            User.FindFirstValue("userId") ??
-            User.FindFirstValue("uid") ??
-            User.FindFirstValue("nameid");
-
-        return Guid.TryParse(value, out userId);
+        var result = await sender.Send(
+            new GradeRacePredictionsCommand(raceId, request.WinningHorseId), cancellationToken);
+        return result.ToActionResult("Chấm kết quả dự đoán thành công.");
     }
 
     public sealed record SubmitPredictionRequest(

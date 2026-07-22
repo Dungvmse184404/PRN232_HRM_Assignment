@@ -40,11 +40,18 @@ public sealed record UpdateRaceRequest(
     int MaxHorses,
     DateTime? RegistrationDeadline);
 
+// ---- Race Round ----
+public sealed record AddRaceRoundRequest(int RoundNumber, string? Name, DateTime? ScheduledTime);
+
+public sealed record UpdateRaceRoundRequest(int RoundNumber, string? Name, DateTime? ScheduledTime);
+
 // ---- Race Entry ----
 public sealed record RegisterHorseRequest(Guid RaceId, Guid HorseId);
 
 // ---- Track ----
 public sealed record CreateTrackRequest(string Name, int LengthM, string? SurfaceType, string? Location);
+
+public sealed record UpdateTrackRequest(string Name, int LengthM, string? SurfaceType, string? Location);
 
 // ---- Race Status ----
 public sealed record ChangeRaceStatusRequest(RaceStatus Status);

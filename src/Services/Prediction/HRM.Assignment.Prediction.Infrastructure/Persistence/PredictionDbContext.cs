@@ -1,11 +1,13 @@
+using HRM.Assignment.Prediction.Application.Common.Abstractions;
 using HRM.Assignment.Prediction.Domain.Predictions;
 using Microsoft.EntityFrameworkCore;
 using PredictionEntity = HRM.Assignment.Prediction.Domain.Predictions.Prediction;
 
 namespace HRM.Assignment.Prediction.Infrastructure.Persistence;
 
-/// <summary>EF Core context for <c>prediction_db</c> (FR-33..36).</summary>
-public sealed class PredictionDbContext(DbContextOptions<PredictionDbContext> options) : DbContext(options)
+/// <summary>EF Core context for <c>prediction_db</c> (FR-33..36). Also acts as the unit of work.</summary>
+public sealed class PredictionDbContext(DbContextOptions<PredictionDbContext> options)
+    : DbContext(options), IUnitOfWork
 {
     public DbSet<PredictionConfig> PredictionConfigs => Set<PredictionConfig>();
     public DbSet<PredictionEntity> Predictions => Set<PredictionEntity>();

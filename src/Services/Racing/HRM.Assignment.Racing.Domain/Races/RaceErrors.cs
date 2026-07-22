@@ -25,4 +25,10 @@ public static class RaceErrors
 
     public static readonly Error DuplicateRounds =
         new("Race.DuplicateRounds", "Số thứ tự vòng đua không được trùng nhau.");
+
+    public static readonly Error InvalidStatusForEdit =
+        new("Race.InvalidStatus", "Không thể sửa cuộc đua đang diễn ra, đã kết thúc hoặc đã hủy.");
+
+    public static Error RoundNotFound(Guid id) =>
+        new("RaceRound.NotFound", $"Không tìm thấy vòng đua '{id}'.");
 }

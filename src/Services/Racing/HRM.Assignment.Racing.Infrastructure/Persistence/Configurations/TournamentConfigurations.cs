@@ -64,5 +64,6 @@ internal sealed class TrackConfiguration : IEntityTypeConfiguration<Track>
         b.Property(x => x.LengthM).HasColumnName("length_m").IsRequired();
         b.Property(x => x.SurfaceType).HasColumnName("surface_type").HasMaxLength(50);
         b.Property(x => x.Location).HasColumnName("location").HasMaxLength(200);
+        b.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true).IsRequired();
     }
 }

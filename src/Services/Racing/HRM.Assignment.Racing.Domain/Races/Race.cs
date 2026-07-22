@@ -56,6 +56,9 @@ public sealed class Race : AggregateRoot<Guid>
 
     public void AddRound(RaceRound round) => _rounds.Add(round);
 
+    /// <summary>Removes a round by id. Returns false if no round with that id exists.</summary>
+    public bool RemoveRound(Guid roundId) => _rounds.RemoveAll(r => r.Id == roundId) > 0;
+
     public void ChangeStatus(RaceStatus status) => Status = status;
 
     public void OpenRegistration() => Status = RaceStatus.RegistrationOpen;

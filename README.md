@@ -43,7 +43,7 @@ Mỗi service gồm 4 project: `.API`, `.Application`, `.Domain`, `.Infrastructu
 | Racing.API     | 5002 | 7002  | —    | `GET /api/racing/health`           |
 | Horse.API      | 5003 | 7003  | 6003 | `GET /api/horse/health`            |
 | Prediction.API | 5004 | 7004  | —    | `GET /api/prediction/health`       |
-| Frontend       | 5173 | —     | —    | http://localhost:5173              |
+| Frontend       | 5174 | —     | —    | http://localhost:5174              |
 
 Cổng gRPC (6001/6003) là endpoint HTTP/2 riêng, tách khỏi cổng REST — nơi Identity và Horse
 expose gRPC Query cho service khác đọc (`UserLookup`, `HorseLookup`; xem ADR-0006). Racing gọi
@@ -172,7 +172,7 @@ dotnet run --project ApiGateways/HRM.Assignment.ApiGateway             # :5000  
 ```bash
 cd ../HRM_Assignment_FE   # (repo/thư mục FE riêng)
 npm install
-npm run dev               # http://localhost:5173
+npm run dev               # http://localhost:5174
 ```
 
 ### Kiểm tra nhanh

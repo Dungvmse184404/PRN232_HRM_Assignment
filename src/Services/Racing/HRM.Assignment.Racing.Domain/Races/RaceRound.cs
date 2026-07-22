@@ -24,4 +24,11 @@ public sealed class RaceRound : AggregateRoot<Guid>
     }
 
     public void ChangeStatus(RoundStatus status) => Status = status;
+
+    public void UpdateDetails(int roundNumber, string? name, DateTime? scheduledTime)
+    {
+        RoundNumber = roundNumber;
+        Name = name;
+        ScheduledTime = scheduledTime;
+    }
 }
