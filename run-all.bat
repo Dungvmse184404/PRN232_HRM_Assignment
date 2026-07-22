@@ -105,5 +105,5 @@ echo ============================================================
 echo System startup sequence completed.
 echo   Gateway     : http://localhost:%GATEWAY_PORT%
 echo   RabbitMQ UI : http://localhost:15672  (guest/guest)
-echo Shutdown system: run down-all.bat
+echo Shutdown system: run stop-all.bat
 echo ============================================================

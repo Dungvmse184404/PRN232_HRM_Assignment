@@ -16,7 +16,9 @@ public sealed record GetHorseScheduleQuery(
 
 internal sealed class GetHorseScheduleHandler(
     IRaceEntryQueries queries,
-    ICurrentUser currentUser) : IQueryHandler<GetHorseScheduleQuery, PagedResult<RaceEntryDto>>
+    ICurrentUser currentUser,
+    IHorseLookupClient horseLookup,
+    IUserLookupClient userLookup) : IQueryHandler<GetHorseScheduleQuery, PagedResult<RaceEntryDto>>
 {
     public async Task<Result<PagedResult<RaceEntryDto>>> Handle(GetHorseScheduleQuery query, CancellationToken cancellationToken)
     {
@@ -27,7 +29,7 @@ internal sealed class GetHorseScheduleHandler(
         // Otherwise keep FR-14 behavior: scope to the current owner.
         var ownerUserId = query.RaceId.HasValue ? null : currentUser.UserId;
 
-        return await queries.GetEntriesAsync(
+        var page = await queries.GetEntriesAsync(
             raceId: query.RaceId,
             horseId: query.HorseId,
             ownerUserId: ownerUserId,
@@ -36,5 +38,37 @@ internal sealed class GetHorseScheduleHandler(
             pageNumber: pageNumber,
             pageSize: pageSize,
             cancellationToken: cancellationToken);
+
+        if (page.Items.Count == 0)
+            return page;
+
+        // Enrich with horse name + owner info via two batched gRPC calls (best-effort, ADR-0006).
+        var horseIds = page.Items.Select(e => e.HorseId).Distinct().ToList();
+        var ownerIds = page.Items.Select(e => e.OwnerUserId).Distinct().ToList();
+
+        var horsesTask = horseLookup.GetHorsesByIdsAsync(horseIds, cancellationToken);
+        var ownersTask = userLookup.GetUsersByIdsAsync(ownerIds, cancellationToken);
+        await Task.WhenAll(horsesTask, ownersTask);
+        var horses = horsesTask.Result;
+        var owners = ownersTask.Result;
+
+        if (horses.Count == 0 && owners.Count == 0)
+            return page;
+
+        var enriched = page.Items
+            .Select(e =>
+            {
+                horses.TryGetValue(e.HorseId, out var horse);
+                owners.TryGetValue(e.OwnerUserId, out var owner);
+                return e with
+                {
+                    HorseName = horse?.Name,
+                    OwnerEmail = owner?.Email,
+                    OwnerFullName = owner?.FullName
+                };
+            })
+            .ToList();
+
+        return PagedResult<RaceEntryDto>.Create(enriched, page.PageNumber, page.PageSize, page.TotalCount);
     }
 }

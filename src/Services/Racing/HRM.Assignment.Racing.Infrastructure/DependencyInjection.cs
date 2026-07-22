@@ -1,5 +1,8 @@
+using HRM.Assignment.BuildingBlocks.Contracts.Grpc.Horse;
+using HRM.Assignment.BuildingBlocks.Contracts.Grpc.Identity;
 using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
+using HRM.Assignment.Racing.Infrastructure.Grpc;
 using HRM.Assignment.Racing.Infrastructure.Messaging.Consumers;
 using HRM.Assignment.Racing.Infrastructure.Persistence;
 using HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
@@ -49,6 +52,15 @@ public static class DependencyInjection
 
         services.AddScoped<IResultRepository, ResultRepository>();
         services.AddScoped<IResultQueries, ResultQueries>();
+
+        // Synchronous gRPC calls for cross-service read enrichment (ADR-0006).
+        var horseGrpcUrl = configuration["Grpc:HorseLookupUrl"] ?? "http://localhost:6003";
+        services.AddGrpcClient<HorseLookup.HorseLookupClient>(o => o.Address = new Uri(horseGrpcUrl));
+        services.AddScoped<IHorseLookupClient, GrpcHorseLookupClient>();
+
+        var identityGrpcUrl = configuration["Grpc:IdentityUserLookupUrl"] ?? "http://localhost:6001";
+        services.AddGrpcClient<UserLookup.UserLookupClient>(o => o.Address = new Uri(identityGrpcUrl));
+        services.AddScoped<IUserLookupClient, GrpcUserLookupClient>();
 
         return services;
     }

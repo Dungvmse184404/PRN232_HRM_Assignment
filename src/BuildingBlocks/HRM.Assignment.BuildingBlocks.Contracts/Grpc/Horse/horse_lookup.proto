@@ -9,6 +9,10 @@ package hrm.horse.grpc.v1;
 // account) without waiting for a RabbitMQ round trip.
 service HorseLookup {
   rpc CountActiveHorsesByOwner (CountActiveHorsesByOwnerRequest) returns (CountActiveHorsesByOwnerReply);
+
+  // Batched by design: callers should collect the horse ids they need to
+  // display (e.g. a page of race entries) and issue one call instead of N.
+  rpc GetHorsesByIds (GetHorsesByIdsRequest) returns (GetHorsesByIdsReply);
 }
 
 message CountActiveHorsesByOwnerRequest {
@@ -17,4 +21,20 @@ message CountActiveHorsesByOwnerRequest {
 
 message CountActiveHorsesByOwnerReply {
   int32 count = 1;
+}
+
+message GetHorsesByIdsRequest {
+  repeated string horse_ids = 1; // Guid.ToString("D")
+}
+
+message HorseSummary {
+  string horse_id = 1;
+  string name = 2;
+  string owner_user_id = 3;
+  bool is_active = 4;
+}
+
+message GetHorsesByIdsReply {
+  // Only ids that exist are returned; callers must handle missing entries.
+  repeated HorseSummary horses = 1;
 }

@@ -1,3 +1,4 @@
+using HRM.Assignment.BuildingBlocks.Contracts.Common;
 using HRM.Assignment.BuildingBlocks.Contracts.IntegrationEvents.Identity;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Domain.Jockeys;
@@ -20,8 +21,8 @@ public sealed class UserRegisteredConsumer(
     {
         var m = context.Message;
 
-        // Chỉ tạo Jockey nếu user có role Jockey (bitmask 4)
-        if ((m.Roles & 4) == 0)
+        // Chỉ tạo Jockey nếu user có role Jockey.
+        if (((RoleFlags)m.Roles & RoleFlags.Jockey) == 0)
             return;
 
         var existing = await jockeys.GetByUserIdAsync(m.UserId);

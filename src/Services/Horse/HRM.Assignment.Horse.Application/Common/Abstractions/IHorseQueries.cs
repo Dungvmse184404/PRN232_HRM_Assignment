@@ -23,4 +23,12 @@ public interface IHorseQueries
 
     /// <summary>Used by the gRPC HorseLookup service (see BuildingBlocks.Contracts/Grpc).</summary>
     Task<int> CountActiveByOwnerAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Batched lookup for the gRPC HorseLookup.GetHorsesByIds service — lets other services
+    /// (e.g. Racing) resolve horse ids to display-ready names without an N+1 of single calls.
+    /// Returns only ids that exist and are active.
+    /// </summary>
+    Task<IReadOnlyList<HorseSummaryDto>> GetSummariesByIdsAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 }

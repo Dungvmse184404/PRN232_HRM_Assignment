@@ -66,4 +66,17 @@ internal sealed class HorseQueries(HorseDbContext context) : IHorseQueries
             .AsNoTracking()
             .Where(h => h.OwnerUserId == ownerUserId && h.IsActive)
             .CountAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<HorseSummaryDto>> GetSummariesByIdsAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+            return Array.Empty<HorseSummaryDto>();
+
+        return await _context.Horses
+            .AsNoTracking()
+            .Where(h => ids.Contains(h.Id) && h.IsActive)
+            .Select(h => new HorseSummaryDto(h.Id, h.Name, h.OwnerUserId, h.IsActive))
+            .ToListAsync(cancellationToken);
+    }
 }

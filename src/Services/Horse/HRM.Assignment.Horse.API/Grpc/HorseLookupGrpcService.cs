@@ -6,8 +6,9 @@ namespace HRM.Assignment.Horse.API.Grpc;
 
 /// <summary>
 /// gRPC server side of <c>HorseLookup</c> (see BuildingBlocks.Contracts/Grpc/Horse/horse_lookup.proto).
-/// Lets other services (currently Identity) check a user's active horses synchronously —
-/// e.g. before soft-deleting/locking an account — instead of waiting on a RabbitMQ round trip.
+/// Lets other services check horse data synchronously instead of waiting on a RabbitMQ round
+/// trip: Identity uses <c>CountActiveHorsesByOwner</c> before soft-deleting/locking an account;
+/// Racing uses <c>GetHorsesByIds</c> to enrich race entries with horse names (ADR-0006).
 /// </summary>
 internal sealed class HorseLookupGrpcService(IHorseQueries horseQueries) : HorseLookup.HorseLookupBase
 {
@@ -19,5 +20,28 @@ internal sealed class HorseLookupGrpcService(IHorseQueries horseQueries) : Horse
 
         var count = await horseQueries.CountActiveByOwnerAsync(ownerUserId, context.CancellationToken);
         return new CountActiveHorsesByOwnerReply { Count = count };
+    }
+
+    public override async Task<GetHorsesByIdsReply> GetHorsesByIds(
+        GetHorsesByIdsRequest request, ServerCallContext context)
+    {
+        var ids = request.HorseIds
+            .Select(id => Guid.TryParse(id, out var g) ? g : (Guid?)null)
+            .Where(g => g.HasValue)
+            .Select(g => g!.Value)
+            .Distinct()
+            .ToList();
+
+        var summaries = await horseQueries.GetSummariesByIdsAsync(ids, context.CancellationToken);
+
+        var reply = new GetHorsesByIdsReply();
+        reply.Horses.AddRange(summaries.Select(h => new HorseSummary
+        {
+            HorseId = h.Id.ToString(),
+            Name = h.Name,
+            OwnerUserId = h.OwnerUserId.ToString(),
+            IsActive = h.IsActive
+        }));
+        return reply;
     }
 }

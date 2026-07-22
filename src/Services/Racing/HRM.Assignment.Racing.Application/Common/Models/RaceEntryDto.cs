@@ -15,7 +15,12 @@ public sealed record RaceEntryDto(
     string StatusName,
     bool IsActive,
     DateTime RegisteredAtUtc,
-    DateTime? ConfirmedAtUtc)
+    DateTime? ConfirmedAtUtc,
+    // Enriched via gRPC (Horse.HorseLookup / Identity.UserLookup) after the base read — null
+    // if not resolved (service unreachable, or the id no longer exists there). See ADR-0006.
+    string? HorseName = null,
+    string? OwnerEmail = null,
+    string? OwnerFullName = null)
 {
     public static RaceEntryDto FromEntry(RaceEntry e, string raceName) => new(
         e.Id, e.RaceId, raceName, e.HorseId, e.OwnerUserId,

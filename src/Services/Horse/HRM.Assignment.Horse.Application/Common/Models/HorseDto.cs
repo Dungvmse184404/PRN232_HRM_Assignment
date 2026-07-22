@@ -47,3 +47,9 @@ public sealed record HorseDocumentDto(Guid Id, string DocType, string FileUrl, D
     public static HorseDocumentDto FromDocument(HorseDocument doc) =>
         new(doc.Id, doc.DocType, doc.FileUrl, doc.UploadedAtUtc);
 }
+
+/// <summary>
+/// Lightweight projection used by the gRPC HorseLookup.GetHorsesByIds service — deliberately
+/// excludes Documents/dates so a batched lookup doesn't drag along data callers don't need.
+/// </summary>
+public sealed record HorseSummaryDto(Guid Id, string Name, Guid OwnerUserId, bool IsActive);
