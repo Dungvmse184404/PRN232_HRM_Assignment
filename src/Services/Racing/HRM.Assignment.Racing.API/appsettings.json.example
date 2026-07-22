@@ -1,5 +1,6 @@
 {
   "//": "TEMPLATE — copy to appsettings.json (gitignored). Docker: Username=assignment;Password=assignment. Native: your local Postgres. DB is created on startup.",
+  "//jwt": "Jwt MUST match the Identity service so tokens validate across services.",
   "Logging": {
     "LogLevel": {
       "Default": "Information",
@@ -9,6 +10,15 @@
   "AllowedHosts": "*",
   "ConnectionStrings": {
     "Default": "Host=localhost;Port=5432;Database=racing_db;Username=assignment;Password=assignment"
+  },
+  "Jwt": {
+    "Issuer": "hrm.identity",
+    "Audience": "hrm.clients",
+    "SecretKey": "CHANGE_ME_must_be_identical_to_the_Identity_service_secret"
+  },
+  "Grpc": {
+    "HorseLookupUrl": "http://localhost:6003",
+    "IdentityUserLookupUrl": "http://localhost:6001"
   },
   "RabbitMq": {
     "Host": "localhost",
