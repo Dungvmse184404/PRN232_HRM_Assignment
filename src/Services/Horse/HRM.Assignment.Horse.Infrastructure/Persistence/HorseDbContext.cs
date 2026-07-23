@@ -8,7 +8,7 @@ namespace HRM.Assignment.Horse.Infrastructure.Persistence;
 /// <summary>
 /// EF Core context for <c>horse_db</c>. Also acts as the unit of work:
 /// after committing, it dispatches the domain events raised by aggregates
-/// (CLAUDE.md — "commit xong mới dispatch").
+/// (CLAUDE.md - "commit xong mới dispatch").
 /// </summary>
 public sealed class HorseDbContext(
     DbContextOptions<HorseDbContext> options,

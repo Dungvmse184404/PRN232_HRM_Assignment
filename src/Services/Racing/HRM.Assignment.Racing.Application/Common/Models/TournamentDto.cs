@@ -13,6 +13,7 @@ public sealed record TournamentDto(
     short Status,
     string StatusName,
     decimal? TotalPrizePool,
+    int? MaxSlots,
     Guid CreatedBy,
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc)
@@ -27,6 +28,7 @@ public sealed record TournamentDto(
         (short)t.Status,
         t.Status.ToString(),
         t.TotalPrizePool,
+        t.MaxSlots,
         t.CreatedBy,
         t.CreatedAtUtc,
         t.UpdatedAtUtc);

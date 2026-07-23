@@ -15,7 +15,7 @@ public sealed record UserDto(
     bool IsActive,
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc,
-    // Enriched via gRPC (Horse.HorseLookup) — null unless the caller opted in (GetUserById).
+    // Enriched via gRPC (Horse.HorseLookup) - null unless the caller opted in (GetUserById).
     int? HorseCount = null)
 {
     public static UserDto FromUser(User user) => new(

@@ -36,6 +36,30 @@ internal sealed class RaceResultConfiguration : IEntityTypeConfiguration<RaceRes
     }
 }
 
+internal sealed class RaceRoundResultConfiguration : IEntityTypeConfiguration<RaceRoundResult>
+{
+    public void Configure(EntityTypeBuilder<RaceRoundResult> b)
+    {
+        b.ToTable("race_round_results");
+
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+        b.Property(x => x.RoundId).HasColumnName("round_id").IsRequired();
+        b.Property(x => x.RaceEntryId).HasColumnName("race_entry_id").IsRequired();
+        b.Property(x => x.HorseId).HasColumnName("horse_id").IsRequired();
+        b.Property(x => x.JockeyId).HasColumnName("jockey_id");
+        b.Property(x => x.FinishPosition).HasColumnName("finish_position").IsRequired();
+        b.Property(x => x.Points).HasColumnName("points").IsRequired();
+        b.Property(x => x.RecordedAtUtc).HasColumnName("recorded_at").IsRequired();
+
+        b.HasOne<RaceRound>().WithMany().HasForeignKey(x => x.RoundId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne<RaceEntry>().WithMany().HasForeignKey(x => x.RaceEntryId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Jockey>().WithMany().HasForeignKey(x => x.JockeyId).OnDelete(DeleteBehavior.Restrict);
+
+        b.HasIndex(x => new { x.RoundId, x.RaceEntryId }).IsUnique().HasDatabaseName("ux_race_round_results_round_entry");
+    }
+}
+
 internal sealed class RaceReportConfiguration : IEntityTypeConfiguration<RaceReport>
 {
     public void Configure(EntityTypeBuilder<RaceReport> b)
@@ -78,7 +102,7 @@ internal sealed class PrizeConfiguration : IEntityTypeConfiguration<Prize>
         b.HasOne<RaceEntry>().WithMany().HasForeignKey(x => x.RaceEntryId).OnDelete(DeleteBehavior.Restrict);
 
         // FR-29: chặn tạo trùng Prize cho cùng 1 hạng của cùng 1 cuộc đua (backstop cho race condition
-        // khi publish 2 lần đồng thời — NULL RaceId không bị ràng buộc, theo ANSI NULL semantics).
+        // khi publish 2 lần đồng thời - NULL RaceId không bị ràng buộc, theo ANSI NULL semantics).
         b.HasIndex(x => new { x.RaceId, x.Rank }).IsUnique().HasDatabaseName("ux_prizes_race_rank");
     }
 }

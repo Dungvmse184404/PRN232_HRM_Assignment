@@ -3,7 +3,7 @@ using HRM.Assignment.BuildingBlocks.Domain.Abstractions;
 namespace HRM.Assignment.Horse.Domain.Horses;
 
 /// <summary>
-/// A document attached to a horse — pedigree, vaccination, ownership, etc.
+/// A document attached to a horse - pedigree, vaccination, ownership, etc.
 /// (FR-08). Child entity of the <see cref="Horse"/> aggregate.
 /// </summary>
 public sealed class HorseDocument : Entity<Guid>

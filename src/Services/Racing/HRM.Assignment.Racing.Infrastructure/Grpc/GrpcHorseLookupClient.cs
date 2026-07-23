@@ -8,7 +8,7 @@ namespace HRM.Assignment.Racing.Infrastructure.Grpc;
 /// <summary>
 /// Calls Horse's <c>HorseLookup</c> gRPC service (address: <c>Grpc:HorseLookupUrl</c>).
 /// Best-effort: if Horse is unreachable, logs a warning and returns an empty result instead
-/// of throwing — horse-name enrichment is a display nicety, not something Racing's own reads
+/// of throwing - horse-name enrichment is a display nicety, not something Racing's own reads
 /// should fail over (see ADR-0006).
 /// </summary>
 internal sealed class GrpcHorseLookupClient(

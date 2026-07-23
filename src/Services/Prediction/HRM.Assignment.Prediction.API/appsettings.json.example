@@ -1,5 +1,5 @@
 {
-  "//": "TEMPLATE — copy to appsettings.json (gitignored). Docker: Username=assignment;Password=assignment. Native: your local Postgres. DB is created on startup.",
+  "//": "TEMPLATE - copy to appsettings.json (gitignored). Docker: Username=assignment;Password=assignment. Native: your local Postgres. DB is created on startup.",
   "Logging": {
     "LogLevel": {
       "Default": "Information",

@@ -5,7 +5,7 @@ using HRM.Assignment.Racing.Application.Common.Models;
 
 namespace HRM.Assignment.Racing.Application.Features.Jockeys.GetMyPerformance;
 
-/// <summary>FR-32 — Jockey xem thành tích cá nhân. UserId lấy từ JWT, map sang Jockey qua GetByUserIdAsync. Chỉ tính result Published.</summary>
+/// <summary>FR-32 - Jockey xem thành tích cá nhân. UserId lấy từ JWT, map sang Jockey qua GetByUserIdAsync. Chỉ tính result Published.</summary>
 public sealed record GetMyPerformanceQuery(Guid? TournamentId) : IQuery<JockeyPerformanceDto>;
 
 internal sealed class GetMyPerformanceHandler(

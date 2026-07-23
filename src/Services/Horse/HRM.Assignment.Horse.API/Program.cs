@@ -18,7 +18,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // gRPC server (synchronous calls from other services, e.g. Identity -> HorseLookup).
-// Hosted on its own HTTP/2 cleartext endpoint — see appsettings.json "Kestrel:Endpoints:Grpc".
+// Hosted on its own HTTP/2 cleartext endpoint - see appsettings.json "Kestrel:Endpoints:Grpc".
 builder.Services.AddGrpc();
 
 // The authenticated caller, read from the JWT (FR-06/07 ownership).
@@ -47,7 +47,7 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityRequirement(new OpenApiSecurityRequirement { [scheme] = Array.Empty<string>() });
 });
 
-// JWT authentication — validates tokens issued by the Identity service
+// JWT authentication - validates tokens issued by the Identity service
 // (same Issuer/Audience/SecretKey).
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

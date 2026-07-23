@@ -17,7 +17,7 @@ internal sealed class GetUserByIdQueryHandler(IUserQueries queries, IHorseLookup
         if (user is null)
             return Result.Failure<UserDto>(UserErrors.NotFound(query.Id));
 
-        // Enrich with active horse count via gRPC (best-effort — see GrpcHorseLookupClient).
+        // Enrich with active horse count via gRPC (best-effort - see GrpcHorseLookupClient).
         var horseCount = await horseLookup.CountActiveHorsesByOwnerAsync(user.Id, cancellationToken);
         return user with { HorseCount = horseCount };
     }

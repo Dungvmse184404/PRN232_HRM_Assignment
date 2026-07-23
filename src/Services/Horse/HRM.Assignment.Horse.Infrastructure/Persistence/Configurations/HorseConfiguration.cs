@@ -13,7 +13,7 @@ internal sealed class HorseConfiguration : IEntityTypeConfiguration<HorseEntity>
         builder.HasKey(h => h.Id);
         builder.Property(h => h.Id).HasColumnName("id").ValueGeneratedNever();
 
-        // Cross-service reference to Identity — no FK (database-per-service).
+        // Cross-service reference to Identity - no FK (database-per-service).
         builder.Property(h => h.OwnerUserId).HasColumnName("owner_user_id").IsRequired();
 
         builder.Property(h => h.Name)

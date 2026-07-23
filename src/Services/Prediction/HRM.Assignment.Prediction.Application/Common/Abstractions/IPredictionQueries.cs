@@ -11,7 +11,7 @@ public interface IPredictionQueries
     /// <summary>All predictions across all spectators (FR-36, Admin).</summary>
     Task<IReadOnlyList<PredictionDto>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>"Xem ngựa đã đặt cược" — số dự đoán theo từng ngựa cho 1 cuộc đua.</summary>
+    /// <summary>"Xem ngựa đã đặt cược" - số dự đoán theo từng ngựa cho 1 cuộc đua.</summary>
     Task<RaceHorseBetsSummaryDto> GetRaceHorseBetsAsync(
         Guid raceId, CancellationToken cancellationToken = default);
 }

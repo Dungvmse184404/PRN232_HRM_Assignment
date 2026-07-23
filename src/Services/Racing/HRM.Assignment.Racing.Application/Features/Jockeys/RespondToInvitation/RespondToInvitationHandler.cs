@@ -1,6 +1,7 @@
 using HRM.Assignment.BuildingBlocks.Domain.Results;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Application.Common.Messaging;
+using HRM.Assignment.Racing.Domain.Entries;
 using HRM.Assignment.Racing.Domain.Enums;
 using HRM.Assignment.Racing.Domain.Jockeys;
 
@@ -37,15 +38,26 @@ internal sealed class RespondToInvitationHandler(
         if (invitation.Status != InvitationStatus.Pending)
             return Result.Failure(new Error("JockeyInvitation.WrongStatus", "Lời mời không ở trạng thái Pending."));
 
-        invitation.Respond(command.Response);
-
-        // Nếu jockey chấp nhận, cập nhật race entry với jockeyId
-        if (command.Response == InvitationStatus.Accepted)
+        if (command.Response == InvitationStatus.Declined)
         {
-            var entry = await entries.GetByRaceAndHorseAsync(invitation.RaceId, invitation.HorseId, cancellationToken);
-            if (entry is not null)
-                entry.AssignJockey(jockey.Id);
+            invitation.Respond(InvitationStatus.Declined);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            return Result.Success();
         }
+
+        // Jockey Accept = xác nhận luôn tham gia cuộc đua (bỏ bước Horse Owner phải xác nhận thêm lần nữa
+        // - jockey đã đồng ý là đủ). Đi thẳng invitation -> Confirmed và entry -> Confirmed.
+        var entry = await entries.GetByRaceAndHorseAsync(invitation.RaceId, invitation.HorseId, cancellationToken);
+        if (entry is null)
+            return Result.Failure(RaceEntryErrors.NotFound(invitation.HorseId));
+
+        // Phòng trường hợp ngựa đã có jockey khác được xác nhận trước đó (2 lời mời cùng chấp nhận).
+        if (entry.Status == EntryStatus.Confirmed && entry.JockeyId.HasValue && entry.JockeyId != jockey.Id)
+            return Result.Failure(RaceEntryErrors.JockeyAlreadyAssigned);
+
+        invitation.Respond(InvitationStatus.Confirmed);
+        entry.AssignJockey(jockey.Id);
+        entry.Confirm();
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();

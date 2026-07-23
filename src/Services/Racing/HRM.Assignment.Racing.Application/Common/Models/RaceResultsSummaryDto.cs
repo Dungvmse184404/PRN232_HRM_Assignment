@@ -1,6 +1,6 @@
 namespace HRM.Assignment.Racing.Application.Common.Models;
 
-/// <summary>Race results view for FR-30 — <c>GET races/{raceId}/results</c>.</summary>
+/// <summary>Race results view for FR-30 - <c>GET races/{raceId}/results</c>.</summary>
 public sealed record RaceResultsSummaryDto(
     Guid RaceId,
     Guid TournamentId,

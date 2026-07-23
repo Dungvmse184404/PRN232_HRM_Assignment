@@ -1,5 +1,5 @@
 {
-  "//": "TEMPLATE — copy to appsettings.json (gitignored). Jwt MUST match the Identity service so tokens validate across services.",
+  "//": "TEMPLATE - copy to appsettings.json (gitignored). Jwt MUST match the Identity service so tokens validate across services.",
   "//docker": "With Docker: docker compose up -d, then Username=assignment;Password=assignment.",
   "//native": "Without Docker: point to your local PostgreSQL; the app creates the database on startup.",
   "Logging": {

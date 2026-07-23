@@ -8,7 +8,7 @@ namespace HRM.Assignment.Racing.Infrastructure.Grpc;
 /// <summary>
 /// Calls Identity's <c>UserLookup</c> gRPC service (address: <c>Grpc:IdentityUserLookupUrl</c>).
 /// Best-effort: if Identity is unreachable, logs a warning and returns an empty result instead
-/// of throwing — owner/referee-name enrichment is a display nicety, not something Racing's own
+/// of throwing - owner/referee-name enrichment is a display nicety, not something Racing's own
 /// reads should fail over (see ADR-0006).
 /// </summary>
 internal sealed class GrpcUserLookupClient(

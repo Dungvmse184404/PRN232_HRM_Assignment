@@ -29,7 +29,7 @@ public sealed class UserRoleAssignedConsumer(
         if (existing is not null)
             return; // Đã có Jockey record
 
-        // Không có fullName trong event này — cần gọi REST/gRPC tới Identity
+        // Không có fullName trong event này - cần gọi REST/gRPC tới Identity
         // Tạm thời tạo với fullName rỗng sẽ được cập nhật sau
         var jockey = Jockey.Create(m.UserId, "(chờ cập nhật)");
         jockeys.Add(jockey);

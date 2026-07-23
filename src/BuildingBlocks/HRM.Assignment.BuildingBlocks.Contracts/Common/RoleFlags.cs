@@ -7,7 +7,7 @@ namespace HRM.Assignment.BuildingBlocks.Contracts.Common;
 /// Consuming services should test bits via this enum instead of hard-coded
 /// numeric literals so a future change to the bitmask can't silently break
 /// a consumer. The source of truth for the values themselves remains
-/// <c>HRM.Assignment.Identity.Domain.Users.Enums.Role</c> — keep both in sync.
+/// <c>HRM.Assignment.Identity.Domain.Users.Enums.Role</c> - keep both in sync.
 /// </summary>
 [Flags]
 public enum RoleFlags

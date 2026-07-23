@@ -13,12 +13,13 @@ public sealed class Tournament : AuditableAggregateRoot<Guid>
     public DateOnly EndDate { get; private set; }
     public TournamentStatus Status { get; private set; }
     public decimal? TotalPrizePool { get; private set; }
+    public int? MaxSlots { get; private set; }
     public Guid CreatedBy { get; private set; }
 
     private Tournament() { }
 
     private Tournament(Guid id, string name, string? description, string? location,
-        DateOnly startDate, DateOnly endDate, Guid createdBy) : base(id)
+        DateOnly startDate, DateOnly endDate, int? maxSlots, Guid createdBy) : base(id)
     {
         Name = name;
         Description = description;
@@ -26,21 +27,23 @@ public sealed class Tournament : AuditableAggregateRoot<Guid>
         StartDate = startDate;
         EndDate = endDate;
         Status = TournamentStatus.Draft;
+        MaxSlots = maxSlots;
         CreatedBy = createdBy;
     }
 
     public static Tournament Create(string name, string? description, string? location,
-        DateOnly startDate, DateOnly endDate, Guid createdBy) =>
-        new(Guid.NewGuid(), name, description, location, startDate, endDate, createdBy);
+        DateOnly startDate, DateOnly endDate, int? maxSlots, Guid createdBy) =>
+        new(Guid.NewGuid(), name, description, location, startDate, endDate, maxSlots, createdBy);
 
     public void UpdateDetails(string name, string? description, string? location,
-        DateOnly startDate, DateOnly endDate)
+        DateOnly startDate, DateOnly endDate, int? maxSlots)
     {
         Name = name;
         Description = description;
         Location = location;
         StartDate = startDate;
         EndDate = endDate;
+        MaxSlots = maxSlots;
         MarkUpdated();
     }
 

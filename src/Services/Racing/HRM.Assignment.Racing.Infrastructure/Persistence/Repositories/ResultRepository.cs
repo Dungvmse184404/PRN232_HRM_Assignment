@@ -1,5 +1,6 @@
 using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Domain.Prizes;
+using HRM.Assignment.Racing.Domain.Races;
 using HRM.Assignment.Racing.Domain.Results;
 using HRM.Assignment.Racing.Domain.Tournaments;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,17 @@ internal sealed class ResultRepository(RacingDbContext context) : IResultReposit
         context.Set<RaceResult>().AnyAsync(x => x.RaceId == raceId, cancellationToken);
 
     public void AddRaceResult(RaceResult result) => context.Set<RaceResult>().Add(result);
+
+    // --- Round results (JOIN qua RaceRound.RaceId vì RaceRoundResult chỉ lưu RoundId) ---
+    public async Task<IEnumerable<RaceRoundResult>> GetRoundResultsByRaceAsync(Guid raceId, CancellationToken cancellationToken = default) =>
+        await (
+            from rr in context.Set<RaceRoundResult>()
+            join round in context.Set<RaceRound>() on rr.RoundId equals round.Id
+            where round.RaceId == raceId
+            select rr
+        ).ToListAsync(cancellationToken);
+
+    public void AddRoundResult(RaceRoundResult result) => context.Set<RaceRoundResult>().Add(result);
 
     // --- Race report ---
     public void AddRaceReport(RaceReport report) => context.Set<RaceReport>().Add(report);

@@ -35,6 +35,13 @@ internal sealed class RecordRaceResultsHandler(
         if (race.Status != RaceStatus.Finished)
             return Result.Failure(new Error("Race.NotFinished", "Cuộc đua chưa kết thúc."));
 
+        // 4b. Nếu cuộc đua có vòng đua thì phải ghi nhận theo từng vòng (RecordRoundResults) để tự tính
+        // điểm/hạng - không cho nhập tay hạng cả cuộc đua nữa (tránh mâu thuẫn dữ liệu).
+        if (race.Rounds.Count > 0)
+            return Result.Failure(new Error(
+                "Result.UseRoundResults",
+                "Cuộc đua này có vòng đua - vui lòng ghi nhận kết quả theo từng vòng."));
+
         // 5. Chỉ referee được phân công cho cuộc đua này mới được nhập.
         if (!await officiating.ExistsAssignmentAsync(command.RaceId, refereeId, cancellationToken))
             return Result.Failure(new Error("Referee.Forbidden", "Bạn không được phân công cho cuộc đua này."));
@@ -71,7 +78,7 @@ internal sealed class RecordRaceResultsHandler(
                 "Result.IncompleteEntries",
                 "Phải nhập đủ kết quả cho tất cả lượt đăng ký đã xác nhận của cuộc đua."));
 
-        // 10. Mọi kiểm tra đã qua — tạo và lưu toàn bộ RaceResult trong MỘT transaction.
+        // 10. Mọi kiểm tra đã qua - tạo và lưu toàn bộ RaceResult trong MỘT transaction.
         foreach (var item in command.Results)
         {
             var entry = entriesById[item.RaceEntryId];

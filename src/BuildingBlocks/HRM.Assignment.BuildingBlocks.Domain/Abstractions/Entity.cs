@@ -3,7 +3,7 @@ namespace HRM.Assignment.BuildingBlocks.Domain.Abstractions;
 /// <summary>
 /// Base class for entities with a strongly-typed identifier.
 /// Two entities are equal when they are the same type and share the same
-/// (non-default) <see cref="Id"/> — identity equality, the DDD way.
+/// (non-default) <see cref="Id"/> - identity equality, the DDD way.
 /// Transient entities (default id) are equal only by reference.
 /// </summary>
 public abstract class Entity<TId> : IEquatable<Entity<TId>>

@@ -7,7 +7,7 @@ namespace HRM.Assignment.Prediction.Infrastructure.Persistence;
 /// <summary>
 /// Lets <c>dotnet ef</c> build the context for migrations without booting the whole API host.
 /// Reads the connection string from <c>HRM.Assignment.Prediction.API/appsettings*.json</c> so it
-/// never drifts from what the running app actually uses — do NOT hardcode a connection string here.
+/// never drifts from what the running app actually uses - do NOT hardcode a connection string here.
 /// </summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<PredictionDbContext>
 {

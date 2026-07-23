@@ -15,7 +15,7 @@ internal sealed class PasswordHasher : IPasswordHasher
         }
         catch (BCrypt.Net.SaltParseException)
         {
-            // Malformed/legacy hash — treat as a failed verification.
+            // Malformed/legacy hash - treat as a failed verification.
             return false;
         }
     }

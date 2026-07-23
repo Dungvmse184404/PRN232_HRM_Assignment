@@ -16,7 +16,7 @@ namespace HRM.Assignment.Racing.API.Controllers;
 [Route("api/racing/tracks")]
 public sealed class TracksController(ISender sender) : ControllerBase
 {
-    /// <summary>Xem danh sách đường đua — any role. Admin có thể truyền includeInactive=true để xem cả track đã xóa mềm.</summary>
+    /// <summary>Xem danh sách đường đua - any role. Admin có thể truyền includeInactive=true để xem cả track đã xóa mềm.</summary>
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] bool includeInactive = false, CancellationToken cancellationToken = default)
     {

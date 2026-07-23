@@ -7,7 +7,7 @@ namespace HRM.Assignment.Horse.Domain.Horses;
 /// <summary>
 /// A horse profile owned and self-managed by a Horse Owner (FR-06..08).
 /// No approval step (ADR-0003); deletion is a soft delete (ADR-0004).
-/// <c>OwnerUserId</c> is a cross-service reference to Identity — no FK.
+/// <c>OwnerUserId</c> is a cross-service reference to Identity - no FK.
 /// </summary>
 public sealed class Horse : AuditableAggregateRoot<Guid>, ISoftDeletable
 {

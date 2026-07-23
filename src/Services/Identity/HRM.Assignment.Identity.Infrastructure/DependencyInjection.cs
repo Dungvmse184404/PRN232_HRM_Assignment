@@ -36,7 +36,7 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddEventBus(configuration);
 
-        // Synchronous gRPC call to Horse — see BuildingBlocks.Contracts/Grpc/Horse/horse_lookup.proto.
+        // Synchronous gRPC call to Horse - see BuildingBlocks.Contracts/Grpc/Horse/horse_lookup.proto.
         var horseGrpcUrl = configuration["Grpc:HorseLookupUrl"] ?? "http://localhost:6003";
         services.AddGrpcClient<HorseLookup.HorseLookupClient>(o => o.Address = new Uri(horseGrpcUrl));
         services.AddScoped<IHorseLookupClient, GrpcHorseLookupClient>();

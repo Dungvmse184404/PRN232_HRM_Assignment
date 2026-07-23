@@ -5,7 +5,7 @@ using HRM.Assignment.Racing.Application.Common.Models;
 
 namespace HRM.Assignment.Racing.Application.Features.Results.GetRaceResults;
 
-/// <summary>FR-30 — kết quả cuộc đua. Spectator chỉ xem khi đã Published; Admin/referee được phân công xem được cả bản chưa công bố.</summary>
+/// <summary>FR-30 - kết quả cuộc đua. Spectator chỉ xem khi đã Published; Admin/referee được phân công xem được cả bản chưa công bố.</summary>
 public sealed record GetRaceResultsQuery(Guid RaceId) : IQuery<RaceResultsSummaryDto>;
 
 internal sealed class GetRaceResultsHandler(

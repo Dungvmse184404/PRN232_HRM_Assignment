@@ -1,5 +1,5 @@
 {
-  "//": "TEMPLATE — copy to appsettings.json (gitignored). YARP routes /api/{service}/... to each service. Adjust Destination ports if you change them.",
+  "//": "TEMPLATE - copy to appsettings.json (gitignored). YARP routes /api/{service}/... to each service. Adjust Destination ports if you change them.",
   "Logging": {
     "LogLevel": {
       "Default": "Information",

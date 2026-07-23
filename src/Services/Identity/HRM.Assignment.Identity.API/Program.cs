@@ -17,7 +17,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // gRPC server (synchronous calls from other services, e.g. Horse -> UserLookup).
-// Hosted on its own HTTP/2 cleartext endpoint — see appsettings.json "Kestrel:Endpoints:Grpc".
+// Hosted on its own HTTP/2 cleartext endpoint - see appsettings.json "Kestrel:Endpoints:Grpc".
 builder.Services.AddGrpc();
 
 builder.Services.AddControllers()

@@ -10,4 +10,5 @@ public sealed record UpdateTournamentCommand(
     string? Location,
     DateOnly StartDate,
     DateOnly EndDate,
-    decimal? TotalPrizePool) : ICommand<TournamentDto>;
+    decimal? TotalPrizePool,
+    int? MaxSlots) : ICommand<TournamentDto>;

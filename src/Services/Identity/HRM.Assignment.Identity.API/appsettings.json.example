@@ -1,5 +1,5 @@
 {
-  "//": "TEMPLATE — copy this file to appsettings.json (which is gitignored, so your real credentials never get committed). Two ways to point it at a database:",
+  "//": "TEMPLATE - copy this file to appsettings.json (which is gitignored, so your real credentials never get committed). Two ways to point it at a database:",
   "//1_docker": "Have Docker? Run `docker compose up -d` in src/ and use the docker-compose Postgres as-is: Username=assignment;Password=assignment.",
   "//2_native": "No Docker? Use your local PostgreSQL: set Username/Password to your own and pick any Database name (the app creates it on startup).",
   "Logging": {

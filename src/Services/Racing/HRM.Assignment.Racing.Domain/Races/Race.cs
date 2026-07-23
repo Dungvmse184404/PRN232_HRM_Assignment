@@ -65,7 +65,7 @@ public sealed class Race : AggregateRoot<Guid>
 
     /// <summary>
     /// Records that this race's results have been published (FR-29). Race itself has
-    /// no "Published" status — publication state lives on <c>RaceResult.Status</c>;
+    /// no "Published" status - publication state lives on <c>RaceResult.Status</c>;
     /// this only raises the integration event for the Prediction service.
     /// </summary>
     public void RaiseResultsPublished(Guid winnerHorseId) =>

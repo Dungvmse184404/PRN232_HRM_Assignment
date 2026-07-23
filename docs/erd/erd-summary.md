@@ -1,6 +1,6 @@
-# HRM ERD — tóm tắt (nguồn: HRM_ERD.drawio)
+# HRM ERD - tóm tắt (nguồn: HRM_ERD.drawio)
 
-Sinh tự động từ `HRM_ERD.drawio` bằng script parse XML (giữ nguyên tên bảng/cột/PK-FK/quan hệ, bỏ style & geometry). File gốc 2622 dòng XML, bản này ~55 dòng — dùng file này để tham chiếu nhanh, sửa `.drawio` bằng draw.io rồi generate lại nếu ERD đổi.
+Sinh tự động từ `HRM_ERD.drawio` bằng script parse XML (giữ nguyên tên bảng/cột/PK-FK/quan hệ, bỏ style & geometry). File gốc 2622 dòng XML, bản này ~55 dòng - dùng file này để tham chiếu nhanh, sửa `.drawio` bằng draw.io rồi generate lại nếu ERD đổi.
 
 ## Identity
 
@@ -48,4 +48,4 @@ Sinh tự động từ `HRM_ERD.drawio` bằng script parse XML (giữ nguyên t
 
 ## Ghi chú kiến trúc liên quan (xem ADR-0006, ADR-0007)
 
-Mọi cột `(ref Identity)` / `(ref Horse)` / `(ref Racing)` ở trên là Guid trần, **không có FK xuyên service** (đúng ADR-0001). Hiện chỉ `jockeys.full_name` được cache lại qua integration event khi tạo — `horse_id`/`owner_user_id` ở Racing và Prediction thì không có tên cache, cũng không có gRPC nào để enrich. Đây là gap đang được thiết kế lại theo ADR-0006 (revised) — dùng gRPC Query để lấy tên khi cần, thay vì để trống hoặc bắt FE tự join.
+Mọi cột `(ref Identity)` / `(ref Horse)` / `(ref Racing)` ở trên là Guid trần, **không có FK xuyên service** (đúng ADR-0001). Hiện chỉ `jockeys.full_name` được cache lại qua integration event khi tạo - `horse_id`/`owner_user_id` ở Racing và Prediction thì không có tên cache, cũng không có gRPC nào để enrich. Đây là gap đang được thiết kế lại theo ADR-0006 (revised) - dùng gRPC Query để lấy tên khi cần, thay vì để trống hoặc bắt FE tự join.

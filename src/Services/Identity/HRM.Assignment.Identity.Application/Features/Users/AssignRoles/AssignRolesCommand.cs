@@ -9,7 +9,7 @@ using HRM.Assignment.Identity.Domain.Users.Enums;
 namespace HRM.Assignment.Identity.Application.Features.Users.AssignRoles;
 
 /// <summary>
-/// Replaces a user's roles (FR-05). Admin-only — unlike self-registration
+/// Replaces a user's roles (FR-05). Admin-only - unlike self-registration
 /// this may grant any role, including Admin and RaceReferee.
 /// </summary>
 public sealed record AssignRolesCommand(Guid UserId, IReadOnlyList<Role> Roles) : ICommand<UserDto>;

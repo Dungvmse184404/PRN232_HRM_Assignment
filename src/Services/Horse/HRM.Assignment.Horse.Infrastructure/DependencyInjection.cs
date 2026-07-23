@@ -32,7 +32,7 @@ public static class DependencyInjection
 
         services.AddEventBus(configuration, x => x.AddConsumer<UserRegisteredConsumer>());
 
-        // Synchronous gRPC call to Identity — see BuildingBlocks.Contracts/Grpc/Identity/user_lookup.proto.
+        // Synchronous gRPC call to Identity - see BuildingBlocks.Contracts/Grpc/Identity/user_lookup.proto.
         var identityGrpcUrl = configuration["Grpc:IdentityUserLookupUrl"] ?? "http://localhost:6001";
         services.AddGrpcClient<UserLookup.UserLookupClient>(o => o.Address = new Uri(identityGrpcUrl));
         services.AddScoped<IUserLookupClient, GrpcUserLookupClient>();

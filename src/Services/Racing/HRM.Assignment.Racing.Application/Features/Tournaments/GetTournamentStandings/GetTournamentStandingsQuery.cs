@@ -6,7 +6,7 @@ using HRM.Assignment.Racing.Domain.Tournaments;
 
 namespace HRM.Assignment.Racing.Application.Features.Tournaments.GetTournamentStandings;
 
-/// <summary>FR-30 — bảng xếp hạng giải đấu (theo ngựa), sắp xếp Points desc, Wins desc, Top3 desc, HorseId asc.</summary>
+/// <summary>FR-30 - bảng xếp hạng giải đấu (theo ngựa), sắp xếp Points desc, Wins desc, Top3 desc, HorseId asc.</summary>
 public sealed record GetTournamentStandingsQuery(Guid TournamentId) : IQuery<List<TournamentStandingRowDto>>;
 
 internal sealed class GetTournamentStandingsHandler(

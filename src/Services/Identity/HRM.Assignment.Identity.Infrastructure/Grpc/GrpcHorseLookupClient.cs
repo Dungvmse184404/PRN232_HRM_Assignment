@@ -9,7 +9,7 @@ namespace HRM.Assignment.Identity.Infrastructure.Grpc;
 /// Calls Horse's <c>HorseLookup</c> gRPC service (address: <c>Grpc:HorseLookupUrl</c>).
 /// Fails open: if Horse is unreachable, logs a warning and reports 0 active horses rather
 /// than throwing. Matches the project's existing stance on cross-service consistency
-/// (ADR-0001 — no cross-service FK, references are eventually consistent) — Horse being
+/// (ADR-0001 - no cross-service FK, references are eventually consistent) - Horse being
 /// briefly down should not block Identity's own account admin actions.
 /// </summary>
 internal sealed class GrpcHorseLookupClient(

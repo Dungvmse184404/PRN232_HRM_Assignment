@@ -9,7 +9,7 @@ namespace HRM.Assignment.Racing.Infrastructure.Persistence;
 /// <summary>
 /// Lets <c>dotnet ef</c> build the context for migrations without booting the whole API host.
 /// Reads the connection string from <c>HRM.Assignment.Racing.API/appsettings*.json</c> so it
-/// never drifts from what the running app actually uses — do NOT hardcode a connection string here.
+/// never drifts from what the running app actually uses - do NOT hardcode a connection string here.
 /// </summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<RacingDbContext>
 {

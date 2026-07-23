@@ -29,7 +29,8 @@ internal sealed class UserQueries(IdentityDbContext context) : IUserQueries
             var pattern = $"%{search.Trim()}%";
             query = query.Where(u =>
                 EF.Functions.ILike(u.Email, pattern) ||
-                EF.Functions.ILike(u.FullName, pattern));
+                EF.Functions.ILike(u.FullName, pattern) ||
+                (u.Phone != null && EF.Functions.ILike(u.Phone, pattern)));
         }
 
         if (role is { } r && r != Role.None)

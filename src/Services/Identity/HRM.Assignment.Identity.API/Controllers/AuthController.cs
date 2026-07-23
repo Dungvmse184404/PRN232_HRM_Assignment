@@ -12,7 +12,7 @@ namespace HRM.Assignment.Identity.API.Controllers;
 [Route("api/identity/auth")]
 public sealed class AuthController(ISender sender) : ControllerBase
 {
-    /// <summary>Register a new account — Active immediately (FR-01).</summary>
+    /// <summary>Register a new account - Active immediately (FR-01).</summary>
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
     {

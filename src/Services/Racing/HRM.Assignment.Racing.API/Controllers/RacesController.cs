@@ -22,7 +22,7 @@ namespace HRM.Assignment.Racing.API.Controllers;
 [Route("api/racing/races")]
 public sealed class RacesController(ISender sender) : ControllerBase
 {
-    /// <summary>List races — any role (FR-11/12).</summary>
+    /// <summary>List races - any role (FR-11/12).</summary>
     [HttpGet]
     public async Task<IActionResult> GetRaces(
         [FromQuery] Guid? tournamentId,
@@ -86,7 +86,7 @@ public sealed class RacesController(ISender sender) : ControllerBase
         return result.ToActionResult();
     }
 
-    /// <summary>Theo dõi trạng thái cuộc đua theo thời gian thực — polling tối thiểu (FR-25).</summary>
+    /// <summary>Theo dõi trạng thái cuộc đua theo thời gian thực - polling tối thiểu (FR-25).</summary>
     [HttpGet("{raceId:guid}/live-status")]
     public async Task<IActionResult> GetLiveStatus(Guid raceId, CancellationToken cancellationToken)
     {

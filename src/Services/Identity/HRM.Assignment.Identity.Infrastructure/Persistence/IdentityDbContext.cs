@@ -8,7 +8,7 @@ namespace HRM.Assignment.Identity.Infrastructure.Persistence;
 /// <summary>
 /// EF Core context for <c>identity_db</c>. Also acts as the unit of work:
 /// after committing, it dispatches the domain events raised by aggregates
-/// (CLAUDE.md — "commit xong mới dispatch").
+/// (CLAUDE.md - "commit xong mới dispatch").
 /// </summary>
 public sealed class IdentityDbContext(
     DbContextOptions<IdentityDbContext> options,

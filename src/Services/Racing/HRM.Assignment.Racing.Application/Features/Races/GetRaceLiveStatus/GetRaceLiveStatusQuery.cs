@@ -6,7 +6,7 @@ using HRM.Assignment.Racing.Domain.Races;
 
 namespace HRM.Assignment.Racing.Application.Features.Races.GetRaceLiveStatus;
 
-/// <summary>FR-25 — read-only polling tối thiểu: trạng thái race + kết quả tạm/violation/report nếu có, không giả lập vị trí/telemetry.</summary>
+/// <summary>FR-25 - read-only polling tối thiểu: trạng thái race + kết quả tạm/violation/report nếu có, không giả lập vị trí/telemetry.</summary>
 public sealed record GetRaceLiveStatusQuery(Guid RaceId) : IQuery<RaceLiveStatusDto>;
 
 internal sealed class GetRaceLiveStatusHandler(
@@ -24,7 +24,7 @@ internal sealed class GetRaceLiveStatusHandler(
         var violations = (await officiating.GetViolationsByRaceAsync(query.RaceId, cancellationToken)).ToList();
         var report = await results.GetRaceReportAsync(query.RaceId, cancellationToken);
 
-        // "Last activity" ở đây là suy ra từ dữ liệu thật (race/kết quả/violation/report) —
+        // "Last activity" ở đây là suy ra từ dữ liệu thật (race/kết quả/violation/report) -
         // Race entity không có cột UpdatedAtUtc riêng nên không thể trả "last updated" của chính Race.
         var lastActivity = race.CreatedAtUtc;
 

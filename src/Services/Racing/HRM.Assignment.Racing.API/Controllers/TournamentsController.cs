@@ -18,7 +18,7 @@ namespace HRM.Assignment.Racing.API.Controllers;
 [Route("api/racing/tournaments")]
 public sealed class TournamentsController(ISender sender) : ControllerBase
 {
-    /// <summary>List tournaments — any role may view (FR-11).</summary>
+    /// <summary>List tournaments - any role may view (FR-11).</summary>
     [HttpGet]
     public async Task<IActionResult> GetTournaments(
         [FromQuery] string? search,
@@ -47,7 +47,7 @@ public sealed class TournamentsController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new CreateTournamentCommand(
             request.Name, request.Description, request.Location,
-            request.StartDate, request.EndDate), cancellationToken);
+            request.StartDate, request.EndDate, request.MaxSlots), cancellationToken);
         return result.ToActionResult("Đã tạo giải đấu.");
     }
 
@@ -58,7 +58,7 @@ public sealed class TournamentsController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new UpdateTournamentCommand(
             id, request.Name, request.Description, request.Location,
-            request.StartDate, request.EndDate, request.TotalPrizePool), cancellationToken);
+            request.StartDate, request.EndDate, request.TotalPrizePool, request.MaxSlots), cancellationToken);
         return result.ToActionResult("Đã cập nhật giải đấu.");
     }
 
@@ -71,7 +71,7 @@ public sealed class TournamentsController(ISender sender) : ControllerBase
         return result.ToActionResult("Đã cập nhật trạng thái giải đấu.");
     }
 
-    /// <summary>Bảng xếp hạng giải đấu — theo ngựa (FR-30). Bất kỳ role nào cũng xem được.</summary>
+    /// <summary>Bảng xếp hạng giải đấu - theo ngựa (FR-30). Bất kỳ role nào cũng xem được.</summary>
     [HttpGet("{id:guid}/standings")]
     public async Task<IActionResult> GetStandings(Guid id, CancellationToken cancellationToken)
     {

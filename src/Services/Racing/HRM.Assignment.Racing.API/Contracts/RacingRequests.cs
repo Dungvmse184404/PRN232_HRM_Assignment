@@ -10,7 +10,8 @@ public sealed record CreateTournamentRequest(
     string? Description,
     string? Location,
     DateOnly StartDate,
-    DateOnly EndDate);
+    DateOnly EndDate,
+    int? MaxSlots);
 
 public sealed record UpdateTournamentRequest(
     string Name,
@@ -18,7 +19,8 @@ public sealed record UpdateTournamentRequest(
     string? Location,
     DateOnly StartDate,
     DateOnly EndDate,
-    decimal? TotalPrizePool);
+    decimal? TotalPrizePool,
+    int? MaxSlots);
 
 // ---- Race ----
 public sealed record CreateRaceRequest(
@@ -63,7 +65,7 @@ public sealed record ChangeStatusRequest(TournamentStatus Status);
 public sealed record SendInvitationRequest(
     Guid RaceId,
     Guid HorseId,
-    Guid JockeyId,
+    Guid JockeyUserId,
     string? Message);
 
 public sealed record RespondToInvitationRequest(
@@ -71,6 +73,11 @@ public sealed record RespondToInvitationRequest(
 
 public sealed record UpdateJockeyStatusRequest(
     JockeyStatus Status);
+
+public sealed record UpdateJockeyProfileRequest(
+    string? LicenseNo,
+    int? ExperienceYears,
+    decimal? WeightKg);
 
 // ---- Results (FR-29) ----
 public sealed record PublishRaceResultsRequest(

@@ -1,4 +1,4 @@
-# 0002 — Gán role bằng bitmask
+# 0002 - Gán role bằng bitmask
 
 **Status:** Accepted
 

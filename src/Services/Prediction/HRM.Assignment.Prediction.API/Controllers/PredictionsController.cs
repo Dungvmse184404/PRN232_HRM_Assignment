@@ -62,7 +62,7 @@ public sealed class PredictionsController(ISender sender) : ControllerBase
     }
 
     /// <summary>
-    /// "Xem ngựa đã đặt cược" — số lượt spectator dự đoán mỗi ngựa sẽ thắng trong 1 cuộc đua.
+    /// "Xem ngựa đã đặt cược" - số lượt spectator dự đoán mỗi ngựa sẽ thắng trong 1 cuộc đua.
     /// Bất kỳ role nào đã đăng nhập đều xem được (giống RacesController.GetById).
     /// </summary>
     [HttpGet("races/{raceId:guid}/horse-bets")]

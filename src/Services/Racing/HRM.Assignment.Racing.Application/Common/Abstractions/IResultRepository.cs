@@ -11,6 +11,10 @@ public interface IResultRepository
     Task<bool> HasResultsAsync(Guid raceId, CancellationToken cancellationToken = default);
     void AddRaceResult(RaceResult result);
 
+    // --- Round results (mỗi vòng đua 1 thứ tự về đích riêng; cộng dồn thành hạng của cả cuộc đua) ---
+    Task<IEnumerable<RaceRoundResult>> GetRoundResultsByRaceAsync(Guid raceId, CancellationToken cancellationToken = default);
+    void AddRoundResult(RaceRoundResult result);
+
     // --- Race report (FR-28) ---
     void AddRaceReport(RaceReport report);
 

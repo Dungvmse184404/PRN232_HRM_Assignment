@@ -1,7 +1,7 @@
 namespace HRM.Assignment.BuildingBlocks.Domain.Abstractions;
 
 /// <summary>
-/// An aggregate root — the only entry point for mutating an aggregate.
+/// An aggregate root - the only entry point for mutating an aggregate.
 /// Collects domain events to be dispatched after the unit of work commits.
 /// </summary>
 public abstract class AggregateRoot<TId> : Entity<TId>

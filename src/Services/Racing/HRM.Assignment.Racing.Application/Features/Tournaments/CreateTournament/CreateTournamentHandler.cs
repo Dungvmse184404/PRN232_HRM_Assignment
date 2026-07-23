@@ -22,6 +22,7 @@ internal sealed class CreateTournamentHandler(
             string.IsNullOrWhiteSpace(command.Location) ? null : command.Location.Trim(),
             command.StartDate,
             command.EndDate,
+            command.MaxSlots,
             adminId);
 
         tournaments.Add(tournament);

@@ -576,6 +576,53 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                     b.ToTable("race_results", (string)null);
                 });
 
+            modelBuilder.Entity("HRM.Assignment.Racing.Domain.Results.RaceRoundResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("FinishPosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("finish_position");
+
+                    b.Property<Guid>("HorseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("horse_id");
+
+                    b.Property<Guid?>("JockeyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("jockey_id");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer")
+                        .HasColumnName("points");
+
+                    b.Property<Guid>("RaceEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("race_entry_id");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RoundId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("round_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JockeyId");
+
+                    b.HasIndex("RaceEntryId");
+
+                    b.HasIndex("RoundId", "RaceEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_race_round_results_round_entry");
+
+                    b.ToTable("race_round_results", (string)null);
+                });
+
             modelBuilder.Entity("HRM.Assignment.Racing.Domain.Tournaments.Tournament", b =>
                 {
                     b.Property<Guid>("Id")
@@ -622,6 +669,10 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                         .HasPrecision(14, 2)
                         .HasColumnType("numeric(14,2)")
                         .HasColumnName("total_prize_pool");
+
+                    b.Property<int?>("MaxSlots")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_slots");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -855,6 +906,26 @@ namespace HRM.Assignment.Racing.Infrastructure.Migrations
                     b.HasOne("HRM.Assignment.Racing.Domain.Races.Race", null)
                         .WithMany()
                         .HasForeignKey("RaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Racing.Domain.Results.RaceRoundResult", b =>
+                {
+                    b.HasOne("HRM.Assignment.Racing.Domain.Jockeys.Jockey", null)
+                        .WithMany()
+                        .HasForeignKey("JockeyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HRM.Assignment.Racing.Domain.Entries.RaceEntry", null)
+                        .WithMany()
+                        .HasForeignKey("RaceEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HRM.Assignment.Racing.Domain.Races.RaceRound", null)
+                        .WithMany()
+                        .HasForeignKey("RoundId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

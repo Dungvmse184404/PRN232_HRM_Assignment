@@ -45,6 +45,18 @@ public sealed class RaceResult : AggregateRoot<Guid>, ISoftDeletable
         ConfirmedAtUtc = DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Đưa kết quả về lại Pending khi dữ liệu vòng đua bên dưới bị sửa sau khi đã Confirm —
+    /// buộc referee xác nhận lại trước khi có thể công bố (FR-27). Không tác động nếu đã Published.
+    /// </summary>
+    public void ResetToPending()
+    {
+        if (Status != ResultStatus.RefereeConfirmed) return;
+        Status = ResultStatus.Pending;
+        ConfirmedBy = null;
+        ConfirmedAtUtc = null;
+    }
+
     public void Publish() { Status = ResultStatus.Published; PublishedAtUtc = DateTime.UtcNow; }
 
     /// <summary>Soft-delete when the underlying horse is deleted (HorseDeleted cascade).</summary>

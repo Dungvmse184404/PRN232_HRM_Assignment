@@ -40,7 +40,9 @@ internal sealed class OfficiatingQueries(RacingDbContext context) : IOfficiating
                         context.Set<HRM.Assignment.Racing.Domain.Jockeys.Jockey>().Where(j => j.Id == e.JockeyId).Select(j => j.FullName).FirstOrDefault(),
                         context.Set<HRM.Assignment.Racing.Domain.Officiating.HorseInspection>().Where(i => i.RaceEntryId == e.Id).Select(i => (short?)i.Result).FirstOrDefault(),
                         context.Set<HRM.Assignment.Racing.Domain.Officiating.HorseInspection>().Where(i => i.RaceEntryId == e.Id).Select(i => i.Note).FirstOrDefault()
-                    )).ToList()
+                    )).ToList(),
+                r.TournamentId,
+                context.Tournaments.Where(t => t.Id == r.TournamentId).Select(t => t.Name).FirstOrDefault()
             ))
             .ToListAsync(cancellationToken);
 

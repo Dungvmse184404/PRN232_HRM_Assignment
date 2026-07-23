@@ -1,4 +1,4 @@
-# 0003 — Không phê duyệt tài khoản
+# 0003 - Không phê duyệt tài khoản
 
 **Status:** Accepted (thay cho FR-03 gốc)
 
@@ -8,7 +8,7 @@ FR-03 ban đầu cho Admin "duyệt đăng ký tham gia hệ thống". Thực t�
 ## Quyết định
 - Tài khoản **tự đăng ký và Active ngay** (HorseOwner / Jockey / Spectator). Bỏ trạng thái `Pending`, bỏ `approved_by` / `reject_reason`. `UserStatus` chỉ còn `Active` / `Locked`.
 - Admin **không** duyệt tài khoản; chỉ **khóa/mở** tài khoản (FR-04).
-- Việc Admin duyệt nằm ở **`race_entries`** (đăng ký ngựa tham gia cuộc đua) — `EntryStatus`: PendingApproval → Approved.
+- Việc Admin duyệt nằm ở **`race_entries`** (đăng ký ngựa tham gia cuộc đua) - `EntryStatus`: PendingApproval → Approved.
 - Bỏ luôn **duyệt hồ sơ ngựa** (xóa bảng `horse_reviews`); Horse Owner tự quản lý ngựa.
 
 ## Hệ quả

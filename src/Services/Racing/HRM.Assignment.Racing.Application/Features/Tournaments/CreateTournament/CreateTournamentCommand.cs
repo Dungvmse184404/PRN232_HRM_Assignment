@@ -8,4 +8,5 @@ public sealed record CreateTournamentCommand(
     string? Description,
     string? Location,
     DateOnly StartDate,
-    DateOnly EndDate) : ICommand<TournamentDto>;
+    DateOnly EndDate,
+    int? MaxSlots) : ICommand<TournamentDto>;

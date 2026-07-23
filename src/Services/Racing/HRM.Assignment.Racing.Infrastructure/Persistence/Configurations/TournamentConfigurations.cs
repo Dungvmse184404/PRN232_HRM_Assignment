@@ -21,6 +21,7 @@ internal sealed class TournamentConfiguration : IEntityTypeConfiguration<Tournam
         b.Property(x => x.EndDate).HasColumnName("end_date").IsRequired();
         b.Property(x => x.Status).HasColumnName("status").HasConversion<short>().IsRequired();
         b.Property(x => x.TotalPrizePool).HasColumnName("total_prize_pool").HasPrecision(14, 2);
+        b.Property(x => x.MaxSlots).HasColumnName("max_slots");
         b.Property(x => x.CreatedBy).HasColumnName("created_by").IsRequired();
         b.Property(x => x.CreatedAtUtc).HasColumnName("created_at").IsRequired();
         b.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at");

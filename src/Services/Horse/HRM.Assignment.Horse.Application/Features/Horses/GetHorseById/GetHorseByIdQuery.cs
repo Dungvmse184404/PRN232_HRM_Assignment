@@ -17,7 +17,7 @@ internal sealed class GetHorseByIdQueryHandler(IHorseQueries queries, IUserLooku
         if (horse is null)
             return Result.Failure<HorseDto>(HorseErrors.NotFound(query.Id));
 
-        // Enrich with owner info via gRPC (best-effort — see GrpcUserLookupClient).
+        // Enrich with owner info via gRPC (best-effort - see GrpcUserLookupClient).
         var owners = await userLookup.GetOwnersByIdsAsync([horse.OwnerUserId], cancellationToken);
         if (owners.TryGetValue(horse.OwnerUserId, out var owner))
             horse = horse with { OwnerEmail = owner.Email, OwnerFullName = owner.FullName };

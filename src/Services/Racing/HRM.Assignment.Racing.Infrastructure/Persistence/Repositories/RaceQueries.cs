@@ -25,8 +25,11 @@ internal sealed class RaceQueries(RacingDbContext context) : IRaceQueries
 
         if (!string.IsNullOrWhiteSpace(search))
         {
+            // Khớp theo tên cuộc đua HOẶC tên giải đấu (join qua Tournaments cùng DB - Racing sở hữu cả 2 bảng).
             var pattern = $"%{search.Trim()}%";
-            query = query.Where(r => EF.Functions.ILike(r.Name, pattern));
+            query = query.Where(r =>
+                EF.Functions.ILike(r.Name, pattern) ||
+                context.Tournaments.Any(t => t.Id == r.TournamentId && EF.Functions.ILike(t.Name, pattern)));
         }
 
         if (status is { } s)

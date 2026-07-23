@@ -1,15 +1,17 @@
 using HRM.Assignment.Racing.API.Common;
 using HRM.Assignment.Racing.API.Contracts;
 using HRM.Assignment.Racing.Application.Features.Jockeys.CancelInvitation;
-using HRM.Assignment.Racing.Application.Features.Jockeys.ConfirmJockeyEntry;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetAllJockeys;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetInvitationsByHorse;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyAssignedRaces;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyInvitations;
+using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyJockeyProfile;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyPerformance;
 using HRM.Assignment.Racing.Application.Features.Jockeys.RespondToInvitation;
 using HRM.Assignment.Racing.Application.Features.Jockeys.SendInvitation;
+using HRM.Assignment.Racing.Application.Features.Jockeys.UpdateJockeyProfile;
 using HRM.Assignment.Racing.Application.Features.Jockeys.UpdateJockeyStatus;
+using HRM.Assignment.Racing.Application.Features.Jockeys.UpdateMyJockeyProfile;
 using HRM.Assignment.Racing.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -29,7 +31,7 @@ public sealed class JockeysController(ISender sender) : ControllerBase
     public async Task<IActionResult> SendInvitation(SendInvitationRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(
-            new SendInvitationCommand(request.RaceId, request.HorseId, request.JockeyId, request.Message), 
+            new SendInvitationCommand(request.RaceId, request.HorseId, request.JockeyUserId, request.Message),
             cancellationToken);
         return result.ToActionResult("Đã gửi lời mời tới jockey thành công.");
     }
@@ -74,7 +76,11 @@ public sealed class JockeysController(ISender sender) : ControllerBase
         return result.ToActionResult();
     }
 
-    /// <summary>Jockey xác nhận (Accept) hoặc từ chối (Decline) lời mời (FR-19). Jockey only.</summary>
+    /// <summary>
+    /// Jockey xác nhận (Accept) hoặc từ chối (Decline) lời mời (FR-19). Accept sẽ tự động xác nhận luôn
+    /// jockey vào cuộc đua (gộp FR-20 vào bước này - Horse Owner không cần xác nhận thêm lần nữa).
+    /// Jockey only.
+    /// </summary>
     [HttpPost("invitations/{id:guid}/respond")]
     [Authorize(Roles = "Jockey")]
     public async Task<IActionResult> RespondInvitation(
@@ -86,15 +92,6 @@ public sealed class JockeysController(ISender sender) : ControllerBase
             new RespondToInvitationCommand(id, request.Response), 
             cancellationToken);
         return result.ToActionResult("Phản hồi lời mời thành công.");
-    }
-
-    /// <summary>Horse Owner xác nhận jockey tham gia cuộc đua (FR-20). Horse Owner only.</summary>
-    [HttpPost("invitations/{id:guid}/confirm")]
-    [Authorize(Roles = "HorseOwner")]
-    public async Task<IActionResult> ConfirmJockey(Guid id, CancellationToken cancellationToken)
-    {
-        var result = await sender.Send(new ConfirmJockeyEntryCommand(id), cancellationToken);
-        return result.ToActionResult("Đã xác nhận jockey tham gia cuộc đua.");
     }
 
     /// <summary>Jockey xem cuộc đua được phân công & thông tin ngựa điều khiển (FR-21). Jockey only.</summary>
@@ -129,15 +126,51 @@ public sealed class JockeysController(ISender sender) : ControllerBase
     [HttpPut("{id:guid}/status")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateJockeyStatus(
-        Guid id, 
-        [FromBody] UpdateJockeyStatusRequest request, 
+        Guid id,
+        [FromBody] UpdateJockeyStatusRequest request,
         CancellationToken cancellationToken)
     {
         var result = await sender.Send(new UpdateJockeyStatusCommand(id, request.Status), cancellationToken);
         return result.ToActionResult("Cập nhật trạng thái jockey thành công.");
     }
 
-    /// <summary>Jockey xem thành tích cá nhân — chỉ tính kết quả đã công bố (FR-32). Jockey only.</summary>
+    /// <summary>Admin cập nhật thông tin chi tiết jockey (License, kinh nghiệm, cân nặng) (FR-22).</summary>
+    [HttpPut("{id:guid}/profile")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateJockeyProfile(
+        Guid id,
+        [FromBody] UpdateJockeyProfileRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new UpdateJockeyProfileCommand(id, request.LicenseNo, request.ExperienceYears, request.WeightKg),
+            cancellationToken);
+        return result.ToActionResult("Cập nhật thông tin jockey thành công.");
+    }
+
+    /// <summary>Jockey xem hồ sơ chi tiết của chính mình. Jockey only.</summary>
+    [HttpGet("me/profile")]
+    [Authorize(Roles = "Jockey")]
+    public async Task<IActionResult> GetMyProfile(CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetMyJockeyProfileQuery(), cancellationToken);
+        return result.ToActionResult();
+    }
+
+    /// <summary>Jockey tự điền/cập nhật thông tin chi tiết của mình (License, kinh nghiệm, cân nặng). Jockey only.</summary>
+    [HttpPut("me/profile")]
+    [Authorize(Roles = "Jockey")]
+    public async Task<IActionResult> UpdateMyProfile(
+        [FromBody] UpdateJockeyProfileRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new UpdateMyJockeyProfileCommand(request.LicenseNo, request.ExperienceYears, request.WeightKg),
+            cancellationToken);
+        return result.ToActionResult("Cập nhật hồ sơ jockey thành công.");
+    }
+
+    /// <summary>Jockey xem thành tích cá nhân - chỉ tính kết quả đã công bố (FR-32). Jockey only.</summary>
     [HttpGet("me/performance")]
     [Authorize(Roles = "Jockey")]
     public async Task<IActionResult> GetMyPerformance(

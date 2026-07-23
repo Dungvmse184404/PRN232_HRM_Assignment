@@ -26,7 +26,7 @@ internal sealed class CreateRaceHandler(
         if (track is null)
             return Result.Failure<RaceDto>(RaceErrors.TrackNotFound);
 
-        // 3. Check time conflict — same track within same time window (FR-10 TC02)
+        // 3. Check time conflict - same track within same time window (FR-10 TC02)
         var overlapping = await races.IsOverlappingAsync(command.TrackId, command.ScheduledStart, command.ScheduledEnd, null, cancellationToken);
         if (overlapping)
             return Result.Failure<RaceDto>(new Error("Race.TimeConflict", "Đã có cuộc đua trên đường đua này trong khung giờ này."));

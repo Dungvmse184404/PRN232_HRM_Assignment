@@ -18,7 +18,7 @@ internal sealed class PublishRaceResultsHandler(
 {
     public async Task<Result> Handle(PublishRaceResultsCommand command, CancellationToken cancellationToken)
     {
-        // 1. Phải đăng nhập (Admin — enforced ở controller qua [Authorize(Roles = "Admin")]).
+        // 1. Phải đăng nhập (Admin - enforced ở controller qua [Authorize(Roles = "Admin")]).
         if (currentUser.UserId is not { } adminId)
             return Result.Failure(Error.Unauthorized("Chưa đăng nhập."));
 
@@ -31,7 +31,7 @@ internal sealed class PublishRaceResultsHandler(
         if (race.Status == RaceStatus.Cancelled)
             return Result.Failure(new Error("Race.Cancelled", "Cuộc đua đã bị hủy."));
 
-        // 4. Race đã Finished (không có RaceStatus.Published riêng — trạng thái công bố nằm ở RaceResult.Status).
+        // 4. Race đã Finished (không có RaceStatus.Published riêng - trạng thái công bố nằm ở RaceResult.Status).
         if (race.Status != RaceStatus.Finished)
             return Result.Failure(new Error("Race.NotFinished", "Cuộc đua chưa kết thúc."));
 
@@ -40,11 +40,11 @@ internal sealed class PublishRaceResultsHandler(
         if (raceResults.Count == 0)
             return Result.Failure(new Error("Result.NotFound", "Cuộc đua chưa có kết quả để công bố."));
 
-        // 6/7. Tất cả phải đã RefereeConfirmed — không được còn Pending.
+        // 6/7. Tất cả phải đã RefereeConfirmed - không được còn Pending.
         if (raceResults.Any(r => r.Status == ResultStatus.Pending))
             return Result.Failure(new Error("Result.NotConfirmed", "Còn kết quả chưa được referee xác nhận (FR-27)."));
 
-        // 8/9. Chưa publish lần nào — không publish hai lần.
+        // 8/9. Chưa publish lần nào - không publish hai lần.
         if (raceResults.Any(r => r.Status == ResultStatus.Published))
             return Result.Failure(new Error("Result.AlreadyPublished", "Kết quả cuộc đua này đã được công bố."));
 
@@ -72,13 +72,13 @@ internal sealed class PublishRaceResultsHandler(
         if (winner is null)
             return Result.Failure(new Error("Result.NotFound", "Không xác định được ngựa về nhất (hạng 1) của cuộc đua."));
 
-        // ---- Mọi validation đã qua — bắt đầu mutate, atomic trong MỘT transaction ----
+        // ---- Mọi validation đã qua - bắt đầu mutate, atomic trong MỘT transaction ----
 
         // Bước 3: mark toàn bộ RaceResult Published.
         foreach (var r in raceResults)
             r.Publish();
 
-        // Bước 4: cập nhật/tạo TournamentStanding theo (TournamentId, HorseId) — 1 row/ngựa trong giải.
+        // Bước 4: cập nhật/tạo TournamentStanding theo (TournamentId, HorseId) - 1 row/ngựa trong giải.
         var standings = await results.GetStandingsByTournamentAsync(race.TournamentId, cancellationToken);
         var standingsByHorse = standings
             .Where(s => s.HorseId.HasValue)
@@ -102,7 +102,7 @@ internal sealed class PublishRaceResultsHandler(
             }
         }
 
-        // Bước 5: tạo Prize theo rank (rank không có trong request không tạo Prize — được coi là 0 khi truy vấn).
+        // Bước 5: tạo Prize theo rank (rank không có trong request không tạo Prize - được coi là 0 khi truy vấn).
         foreach (var prize in command.Prizes)
         {
             var awardedResult = raceResults.First(r => r.FinishPosition == prize.Rank);
@@ -112,8 +112,8 @@ internal sealed class PublishRaceResultsHandler(
                 prize.Rank, prize.Amount));
         }
 
-        // Bước 6: raise domain event TRƯỚC SaveChanges — dispatcher publish SAU khi transaction commit thành công
-        // (RacingDbContext.SaveChangesAsync override — "commit xong mới dispatch").
+        // Bước 6: raise domain event TRƯỚC SaveChanges - dispatcher publish SAU khi transaction commit thành công
+        // (RacingDbContext.SaveChangesAsync override - "commit xong mới dispatch").
         race.RaiseResultsPublished(winner.HorseId);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

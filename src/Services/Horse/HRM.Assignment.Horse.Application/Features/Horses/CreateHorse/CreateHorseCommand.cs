@@ -6,7 +6,7 @@ namespace HRM.Assignment.Horse.Application.Features.Horses.CreateHorse;
 
 /// <summary>
 /// Registers a new horse profile owned by the current user (FR-06).
-/// No approval step — Active immediately (ADR-0003).
+/// No approval step - Active immediately (ADR-0003).
 /// </summary>
 public sealed record CreateHorseCommand(
     string Name,

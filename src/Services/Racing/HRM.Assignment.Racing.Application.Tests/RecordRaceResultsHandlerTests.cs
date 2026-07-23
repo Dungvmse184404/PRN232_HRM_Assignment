@@ -46,7 +46,7 @@ public sealed class RecordRaceResultsHandlerTests
     {
         var (handler, races, entries, officiating, results, _, refereeId) = CreateSut();
         var race = Race.Create(Guid.NewGuid(), Guid.NewGuid(), "Race 1", DateTime.UtcNow, null, 1000, 8, null);
-        races.Races.Add(race); // Status stays Scheduled — not Finished.
+        races.Races.Add(race); // Status stays Scheduled - not Finished.
         officiating.Assignments.Add(RefereeAssignment.Create(race.Id, refereeId, Guid.NewGuid()));
 
         var command = new RecordRaceResultsCommand(race.Id, new List<RecordRaceResultItem>());
@@ -61,7 +61,7 @@ public sealed class RecordRaceResultsHandlerTests
     {
         var (handler, races, entries, officiating, results, _, refereeId) = CreateSut();
         var race = CreateFinishedRace(races, Guid.NewGuid(), Guid.NewGuid());
-        // No RefereeAssignment added — referee is not assigned to this race.
+        // No RefereeAssignment added - referee is not assigned to this race.
 
         var command = new RecordRaceResultsCommand(race.Id, new List<RecordRaceResultItem>());
         var result = await handler.Handle(command, CancellationToken.None);

@@ -7,5 +7,5 @@ namespace HRM.Assignment.Racing.Application.Features.Jockeys.SendInvitation;
 public sealed record SendInvitationCommand(
     Guid RaceId,
     Guid HorseId,
-    Guid JockeyId,
+    Guid JockeyUserId,
     string? Message) : ICommand<JockeyInvitationDto>;

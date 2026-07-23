@@ -7,7 +7,7 @@ namespace HRM.Assignment.Prediction.Application.Features.Predictions.GetRaceHors
 
 /// <summary>
 /// Spectator xem ngựa nào đã được đặt cược / dự đoán trong 1 cuộc đua, kèm số lượt (FR-33/34, tính năng bổ sung).
-/// Không giới hạn role — bất kỳ ai xem chi tiết cuộc đua đều xem được, giống RacesController.GetById.
+/// Không giới hạn role - bất kỳ ai xem chi tiết cuộc đua đều xem được, giống RacesController.GetById.
 /// </summary>
 public sealed record GetRaceHorseBetsQuery(Guid RaceId) : IQuery<RaceHorseBetsSummaryDto>;
 

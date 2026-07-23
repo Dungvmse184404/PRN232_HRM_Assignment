@@ -1,4 +1,4 @@
-# 0004 — Soft delete bằng is_active
+# 0004 - Soft delete bằng is_active
 
 **Status:** Accepted
 

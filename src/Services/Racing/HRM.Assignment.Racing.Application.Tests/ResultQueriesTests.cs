@@ -89,7 +89,7 @@ public sealed class ResultQueriesTests
         var entry2 = RaceEntry.Register(race.Id, Guid.NewGuid(), Guid.NewGuid());
         context.RaceEntries.Add(entry2);
         var pendingResult = RaceResult.Create(race.Id, entry2.Id, entry2.HorseId, jockeyId);
-        pendingResult.RecordFinish(2, 61000); // never confirmed/published — must not count
+        pendingResult.RecordFinish(2, 61000); // never confirmed/published - must not count
 
         context.Set<RaceResult>().AddRange(publishedResult, pendingResult);
         await context.SaveChangesAsync();

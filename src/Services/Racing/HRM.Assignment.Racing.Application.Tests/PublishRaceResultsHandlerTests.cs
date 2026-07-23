@@ -100,7 +100,7 @@ public sealed class PublishRaceResultsHandlerTests
     public async Task Handle_RankWithoutPrizeInRequest_NoPrizeRowCreated()
     {
         var f = CreateFixture();
-        // Only rank 1 gets a prize — ranks 2 and 3 receive none (queried as 0, per design).
+        // Only rank 1 gets a prize - ranks 2 and 3 receive none (queried as 0, per design).
         var command = new PublishRaceResultsCommand(f.Race.Id, null, new List<PublishPrizeItem> { new(1, 5_000_000m) });
 
         var result = await f.Handler.Handle(command, CancellationToken.None);

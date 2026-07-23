@@ -7,6 +7,9 @@ public interface IResultQueries
     Task<IEnumerable<RaceResultDto>> GetRaceResultsAsync(Guid raceId, CancellationToken cancellationToken = default);
     Task<RaceReportDto?> GetRaceReportAsync(Guid raceId, CancellationToken cancellationToken = default);
 
+    // --- Round results (kết quả theo từng vòng đua + tổng điểm) ---
+    Task<RaceRoundResultsDto> GetRoundResultsAsync(Guid raceId, CancellationToken cancellationToken = default);
+
     // --- FR-29/30/31/32 read models (published-results based) ---
     Task<RaceResultsSummaryDto?> GetRaceResultsSummaryAsync(
         Guid raceId, bool includeUnpublished, CancellationToken cancellationToken = default);

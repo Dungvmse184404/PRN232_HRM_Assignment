@@ -19,7 +19,7 @@ internal sealed class DeleteUserCommandHandler(
         if (user is null)
             return Result.Failure(UserErrors.NotFound(command.UserId));
 
-        // Synchronous guard via gRPC (needs an immediate, consistent answer — unlike the
+        // Synchronous guard via gRPC (needs an immediate, consistent answer - unlike the
         // eventual-consistency of RabbitMQ integration events). Fails open if Horse is
         // unreachable (see GrpcHorseLookupClient); a soft delete stays reversible either way.
         var activeHorseCount = await horseLookup.CountActiveHorsesByOwnerAsync(command.UserId, cancellationToken);

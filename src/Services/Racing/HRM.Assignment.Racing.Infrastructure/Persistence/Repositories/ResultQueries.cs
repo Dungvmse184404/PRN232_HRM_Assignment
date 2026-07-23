@@ -42,6 +42,52 @@ public class ResultQueries(RacingDbContext context) : IResultQueries
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<RaceRoundResultsDto> GetRoundResultsAsync(Guid raceId, CancellationToken cancellationToken = default)
+    {
+        var rounds = await context.RaceRounds.AsNoTracking()
+            .Where(r => r.RaceId == raceId)
+            .OrderBy(r => r.RoundNumber)
+            .ToListAsync(cancellationToken);
+
+        var roundIds = rounds.Select(r => r.Id).ToList();
+
+        var roundResults = roundIds.Count == 0
+            ? new List<RaceRoundResult>()
+            : await context.Set<RaceRoundResult>().AsNoTracking()
+                .Where(rr => roundIds.Contains(rr.RoundId))
+                .ToListAsync(cancellationToken);
+
+        var roundGroups = rounds.Select(round => new RoundResultGroupDto(
+            round.Id,
+            round.RoundNumber,
+            round.Name,
+            roundResults
+                .Where(rr => rr.RoundId == round.Id)
+                .OrderBy(rr => rr.FinishPosition)
+                .Select(rr => new RaceRoundResultRowDto(rr.RaceEntryId, rr.HorseId, rr.JockeyId, rr.FinishPosition, rr.Points))
+                .ToList() as IReadOnlyList<RaceRoundResultRowDto>
+        )).ToList();
+
+        var raceResultsByEntry = await context.Set<RaceResult>().AsNoTracking()
+            .Where(r => r.RaceId == raceId)
+            .ToDictionaryAsync(r => r.RaceEntryId, cancellationToken);
+
+        var totals = roundResults
+            .GroupBy(rr => rr.RaceEntryId)
+            .Select(g => new RaceEntryTotalDto(
+                g.Key,
+                g.First().HorseId,
+                g.First().JockeyId,
+                g.Sum(x => x.Points),
+                raceResultsByEntry.TryGetValue(g.Key, out var rr) ? rr.FinishPosition : null
+            ))
+            .OrderByDescending(t => t.TotalPoints)
+            .ThenBy(t => t.RaceEntryId)
+            .ToList() as IReadOnlyList<RaceEntryTotalDto>;
+
+        return new RaceRoundResultsDto(raceId, roundGroups, totals);
+    }
+
     public async Task<RaceReportDto?> GetRaceReportAsync(Guid raceId, CancellationToken cancellationToken = default)
     {
         return await context.Set<RaceReport>()
@@ -239,7 +285,7 @@ public class ResultQueries(RacingDbContext context) : IResultQueries
         int? tournamentRank = null;
         if (tournamentId is { } tidForRank)
         {
-            // TournamentStanding is keyed by Horse, not Jockey (see design note) — jockey ranking within a
+            // TournamentStanding is keyed by Horse, not Jockey (see design note) - jockey ranking within a
             // tournament is computed live from that jockey's own published results instead.
             var jockeyPointsInTournament = await (
                 from r in context.Set<RaceResult>().AsNoTracking()

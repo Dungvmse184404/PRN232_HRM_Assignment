@@ -22,7 +22,8 @@ internal sealed class UpdateTournamentHandler(
             string.IsNullOrWhiteSpace(command.Description) ? null : command.Description.Trim(),
             string.IsNullOrWhiteSpace(command.Location) ? null : command.Location.Trim(),
             command.StartDate,
-            command.EndDate);
+            command.EndDate,
+            command.MaxSlots);
 
         tournament.SetPrizePool(command.TotalPrizePool);
 
