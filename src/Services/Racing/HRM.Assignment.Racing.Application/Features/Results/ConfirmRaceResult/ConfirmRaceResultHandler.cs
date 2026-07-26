@@ -23,7 +23,9 @@ internal sealed class ConfirmRaceResultHandler(
         if (result.Status != ResultStatus.Pending)
             return Result.Failure(new Error("RaceResult.NotPending", "Chỉ có thể xác nhận kết quả Pending."));
 
-        if (!await officiating.ExistsAssignmentAsync(result.RaceId, refereeId, cancellationToken))
+        // Admin can thiệp mọi cuộc đua không cần được mời; referee thì chỉ cuộc đua được phân công.
+        if (!currentUser.IsInRole("Admin") &&
+            !await officiating.ExistsAssignmentAsync(result.RaceId, refereeId, cancellationToken))
             return Result.Failure(new Error("Referee.NotAssigned", "Bạn không được phân công cho cuộc đua này."));
 
         result.Confirm(refereeId);

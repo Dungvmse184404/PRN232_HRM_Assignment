@@ -37,9 +37,14 @@ internal sealed class JockeyInvitationQueries(RacingDbContext context) : IJockey
 
         var items = invitations.Select(inv =>
         {
-            var raceName = context.Races.Where(r => r.Id == inv.RaceId).Select(r => r.Name).FirstOrDefault() ?? "";
+            var race = context.Races.Where(r => r.Id == inv.RaceId)
+                .Select(r => new { r.Name, r.ScheduledStart, r.TournamentId }).FirstOrDefault();
             var jockeyName = context.Jockeys.Where(j => j.Id == inv.JockeyId).Select(j => j.FullName).FirstOrDefault() ?? "";
-            return JockeyInvitationDto.From(inv, raceName, jockeyName);
+            var tournamentName = race is null ? "" :
+                context.Tournaments.Where(t => t.Id == race.TournamentId).Select(t => t.Name).FirstOrDefault() ?? "";
+            return JockeyInvitationDto.From(
+                inv, race?.Name ?? "", jockeyName, race?.ScheduledStart ?? default,
+                race?.TournamentId ?? default, tournamentName);
         }).ToList();
 
         return PagedResult<JockeyInvitationDto>.Create(items, pageNumber, pageSize, totalCount);
@@ -52,9 +57,9 @@ internal sealed class JockeyInvitationQueries(RacingDbContext context) : IJockey
 
         if (inv is null) return null;
 
-        var raceName = await context.Races.Where(r => r.Id == inv.RaceId).Select(r => r.Name).FirstOrDefaultAsync(cancellationToken) ?? "";
+        var race = await context.Races.Where(r => r.Id == inv.RaceId).Select(r => new { r.Name, r.ScheduledStart }).FirstOrDefaultAsync(cancellationToken);
         var jockeyName = await context.Jockeys.Where(j => j.Id == inv.JockeyId).Select(j => j.FullName).FirstOrDefaultAsync(cancellationToken) ?? "";
 
-        return JockeyInvitationDto.From(inv, raceName, jockeyName);
+        return JockeyInvitationDto.From(inv, race?.Name ?? "", jockeyName, race?.ScheduledStart ?? default);
     }
 }

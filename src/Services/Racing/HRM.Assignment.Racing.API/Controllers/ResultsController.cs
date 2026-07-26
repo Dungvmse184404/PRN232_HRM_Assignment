@@ -38,7 +38,7 @@ public class ResultsController(ISender sender) : ControllerBase
     }
 
     [HttpPost("record")]
-    [Authorize(Roles = "RaceReferee")]
+    [Authorize(Roles = "Admin,RaceReferee")]
     public async Task<IActionResult> RecordResults(RecordRaceResultsCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(command, cancellationToken);

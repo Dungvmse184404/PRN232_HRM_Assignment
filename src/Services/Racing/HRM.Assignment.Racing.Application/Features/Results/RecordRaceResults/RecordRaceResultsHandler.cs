@@ -42,8 +42,9 @@ internal sealed class RecordRaceResultsHandler(
                 "Result.UseRoundResults",
                 "Cuộc đua này có vòng đua - vui lòng ghi nhận kết quả theo từng vòng."));
 
-        // 5. Chỉ referee được phân công cho cuộc đua này mới được nhập.
-        if (!await officiating.ExistsAssignmentAsync(command.RaceId, refereeId, cancellationToken))
+        // 5. Admin can thiệp mọi cuộc đua không cần được mời; referee thì chỉ cuộc đua được phân công.
+        if (!currentUser.IsInRole("Admin") &&
+            !await officiating.ExistsAssignmentAsync(command.RaceId, refereeId, cancellationToken))
             return Result.Failure(new Error("Referee.Forbidden", "Bạn không được phân công cho cuộc đua này."));
 
         // 6. Chống nhập trùng: mỗi cuộc đua chỉ nhập kết quả một lần (cũng chặn nhập lại sau khi FR-27 đã xác nhận,
