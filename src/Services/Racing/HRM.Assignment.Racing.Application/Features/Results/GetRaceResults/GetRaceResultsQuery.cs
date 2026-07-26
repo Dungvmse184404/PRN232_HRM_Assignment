@@ -11,6 +11,7 @@ public sealed record GetRaceResultsQuery(Guid RaceId) : IQuery<RaceResultsSummar
 internal sealed class GetRaceResultsHandler(
     IResultQueries results,
     IOfficiatingRepository officiating,
+    IJockeyRepository jockeys,
     ICurrentUser currentUser) : IQueryHandler<GetRaceResultsQuery, RaceResultsSummaryDto>
 {
     public async Task<Result<RaceResultsSummaryDto>> Handle(GetRaceResultsQuery query, CancellationToken cancellationToken)
@@ -25,6 +26,28 @@ internal sealed class GetRaceResultsHandler(
 
         if (!isPrivileged && !summary.IsOfficial)
             return Result.Failure<RaceResultsSummaryDto>(new Error("Result.NotPublished", "Kết quả cuộc đua chưa được công bố."));
+
+        // Enrich jockey names from the local Jockeys table - RaceResult.JockeyId is the Jockey aggregate
+        // Id, NOT an Identity user id (best-effort, ADR-0006) - so the FE shows names instead of ids.
+        var jockeyIds = summary.Results
+            .Where(r => r.JockeyId.HasValue)
+            .Select(r => r.JockeyId!.Value)
+            .Distinct()
+            .ToList();
+
+        if (jockeyIds.Count > 0)
+        {
+            var jockeyNames = await jockeys.GetNamesByIdsAsync(jockeyIds, cancellationToken);
+            if (jockeyNames.Count > 0)
+            {
+                var enriched = summary.Results
+                    .Select(r => r.JockeyId.HasValue && jockeyNames.TryGetValue(r.JockeyId.Value, out var name)
+                        ? r with { JockeyName = name }
+                        : r)
+                    .ToList();
+                summary = summary with { Results = enriched };
+            }
+        }
 
         return summary;
     }

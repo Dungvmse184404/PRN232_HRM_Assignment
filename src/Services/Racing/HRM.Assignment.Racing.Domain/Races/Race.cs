@@ -61,6 +61,16 @@ public sealed class Race : AggregateRoot<Guid>
 
     public void ChangeStatus(RaceStatus status) => Status = status;
 
+    /// <summary>
+    /// Marks every round of this race as Finished. Called when results are published so the
+    /// monitor UI stops showing rounds stuck at "Chờ" (Pending) after the race is done.
+    /// </summary>
+    public void FinishAllRounds()
+    {
+        foreach (var round in _rounds)
+            round.ChangeStatus(RoundStatus.Finished);
+    }
+
     public void OpenRegistration() => Status = RaceStatus.RegistrationOpen;
 
     /// <summary>

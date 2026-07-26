@@ -112,6 +112,10 @@ internal sealed class PublishRaceResultsHandler(
                 prize.Rank, prize.Amount));
         }
 
+        // Bước 5b: cuộc đua đã hoàn tất - đánh dấu tất cả vòng đua Finished để trang giám sát
+        // không còn hiển thị trạng thái "Chờ" (Pending) sau khi chốt kết quả.
+        race.FinishAllRounds();
+
         // Bước 6: raise domain event TRƯỚC SaveChanges - dispatcher publish SAU khi transaction commit thành công
         // (RacingDbContext.SaveChangesAsync override - "commit xong mới dispatch").
         race.RaiseResultsPublished(winner.HorseId);

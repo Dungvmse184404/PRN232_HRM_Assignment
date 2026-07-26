@@ -12,5 +12,16 @@ internal sealed class JockeyRepository(RacingDbContext context) : IJockeyReposit
     public Task<Jockey?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default) =>
         context.Jockeys.FirstOrDefaultAsync(j => j.UserId == userId, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(
+        IReadOnlyCollection<Guid> jockeyIds, CancellationToken cancellationToken = default)
+    {
+        if (jockeyIds.Count == 0)
+            return new Dictionary<Guid, string>();
+
+        return await context.Jockeys.AsNoTracking()
+            .Where(j => jockeyIds.Contains(j.Id))
+            .ToDictionaryAsync(j => j.Id, j => j.FullName, cancellationToken);
+    }
+
     public void Add(Jockey jockey) => context.Jockeys.Add(jockey);
 }

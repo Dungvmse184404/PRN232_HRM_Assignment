@@ -20,7 +20,8 @@ public sealed record RaceEntryDto(
     // if not resolved (service unreachable, or the id no longer exists there). See ADR-0006.
     string? HorseName = null,
     string? OwnerEmail = null,
-    string? OwnerFullName = null)
+    string? OwnerFullName = null,
+    string? JockeyName = null)
 {
     public static RaceEntryDto FromEntry(RaceEntry e, string raceName) => new(
         e.Id, e.RaceId, raceName, e.HorseId, e.OwnerUserId,

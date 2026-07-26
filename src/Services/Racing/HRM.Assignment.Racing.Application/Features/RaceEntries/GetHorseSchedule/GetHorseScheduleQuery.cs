@@ -18,7 +18,8 @@ internal sealed class GetHorseScheduleHandler(
     IRaceEntryQueries queries,
     ICurrentUser currentUser,
     IHorseLookupClient horseLookup,
-    IUserLookupClient userLookup) : IQueryHandler<GetHorseScheduleQuery, PagedResult<RaceEntryDto>>
+    IUserLookupClient userLookup,
+    IJockeyRepository jockeys) : IQueryHandler<GetHorseScheduleQuery, PagedResult<RaceEntryDto>>
 {
     public async Task<Result<PagedResult<RaceEntryDto>>> Handle(GetHorseScheduleQuery query, CancellationToken cancellationToken)
     {
@@ -42,17 +43,21 @@ internal sealed class GetHorseScheduleHandler(
         if (page.Items.Count == 0)
             return page;
 
-        // Enrich with horse name + owner info via two batched gRPC calls (best-effort, ADR-0006).
+        // Enrich horse name + owner info via gRPC (Horse/Identity), jockey name from the local Jockeys
+        // table - RaceEntry.JockeyId is the Jockey aggregate Id, NOT an Identity user id (best-effort, ADR-0006).
         var horseIds = page.Items.Select(e => e.HorseId).Distinct().ToList();
         var ownerIds = page.Items.Select(e => e.OwnerUserId).Distinct().ToList();
+        var jockeyIds = page.Items.Where(e => e.JockeyId.HasValue).Select(e => e.JockeyId!.Value).Distinct().ToList();
 
         var horsesTask = horseLookup.GetHorsesByIdsAsync(horseIds, cancellationToken);
         var ownersTask = userLookup.GetUsersByIdsAsync(ownerIds, cancellationToken);
-        await Task.WhenAll(horsesTask, ownersTask);
+        var jockeyNamesTask = jockeys.GetNamesByIdsAsync(jockeyIds, cancellationToken);
+        await Task.WhenAll(horsesTask, ownersTask, jockeyNamesTask);
         var horses = horsesTask.Result;
         var owners = ownersTask.Result;
+        var jockeyNames = jockeyNamesTask.Result;
 
-        if (horses.Count == 0 && owners.Count == 0)
+        if (horses.Count == 0 && owners.Count == 0 && jockeyNames.Count == 0)
             return page;
 
         var enriched = page.Items
@@ -60,11 +65,13 @@ internal sealed class GetHorseScheduleHandler(
             {
                 horses.TryGetValue(e.HorseId, out var horse);
                 owners.TryGetValue(e.OwnerUserId, out var owner);
+                string? jockeyName = e.JockeyId.HasValue && jockeyNames.TryGetValue(e.JockeyId.Value, out var jn) ? jn : null;
                 return e with
                 {
                     HorseName = horse?.Name,
                     OwnerEmail = owner?.Email,
-                    OwnerFullName = owner?.FullName
+                    OwnerFullName = owner?.FullName,
+                    JockeyName = jockeyName
                 };
             })
             .ToList();

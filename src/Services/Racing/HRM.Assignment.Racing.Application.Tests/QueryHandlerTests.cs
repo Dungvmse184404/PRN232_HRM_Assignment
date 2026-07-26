@@ -1,12 +1,30 @@
+using HRM.Assignment.Racing.Application.Common.Abstractions;
 using HRM.Assignment.Racing.Application.Common.Models;
 using HRM.Assignment.Racing.Application.Features.Jockeys.GetMyPerformance;
 using HRM.Assignment.Racing.Application.Features.RaceEntries.GetMyHorseResults;
 using HRM.Assignment.Racing.Application.Features.Results.GetRaceResults;
 using HRM.Assignment.Racing.Application.Tests.Fakes;
 using HRM.Assignment.Racing.Domain.Enums;
+using HRM.Assignment.Racing.Domain.Jockeys;
 using Xunit;
 
 namespace HRM.Assignment.Racing.Application.Tests;
+
+/// <summary>No-op jockey repository for tests that don't exercise jockey-name enrichment.</summary>
+internal sealed class FakeJockeyRepository : IJockeyRepository
+{
+    public Task<Jockey?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => Task.FromResult<Jockey?>(null);
+
+    public Task<Jockey?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+        => Task.FromResult<Jockey?>(null);
+
+    public Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(
+        IReadOnlyCollection<Guid> jockeyIds, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+
+    public void Add(Jockey jockey) { }
+}
 
 public sealed class GetRaceResultsHandlerTests
 {
@@ -23,7 +41,7 @@ public sealed class GetRaceResultsHandlerTests
         var officiating = new FakeOfficiatingRepository();
         var currentUser = new FakeCurrentUser(Guid.NewGuid()); // no privileged role, not assigned
 
-        var handler = new GetRaceResultsHandler(resultQueries, officiating, currentUser);
+        var handler = new GetRaceResultsHandler(resultQueries, officiating, new FakeJockeyRepository(), currentUser);
         var result = await handler.Handle(new GetRaceResultsQuery(raceId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -44,7 +62,7 @@ public sealed class GetRaceResultsHandlerTests
         var officiating = new FakeOfficiatingRepository();
         var currentUser = new FakeCurrentUser(Guid.NewGuid(), "Admin");
 
-        var handler = new GetRaceResultsHandler(resultQueries, officiating, currentUser);
+        var handler = new GetRaceResultsHandler(resultQueries, officiating, new FakeJockeyRepository(), currentUser);
         var result = await handler.Handle(new GetRaceResultsQuery(raceId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);

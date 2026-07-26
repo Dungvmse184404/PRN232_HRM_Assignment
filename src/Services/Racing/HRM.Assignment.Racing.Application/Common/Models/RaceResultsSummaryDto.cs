@@ -16,4 +16,6 @@ public sealed record RaceResultRowDto(
     Guid? JockeyId,
     int? FinishTimeMs,
     int Points,
-    decimal PrizeAmount);
+    decimal PrizeAmount,
+    // Enriched via gRPC (Identity.UserLookup) in the handler - null if not resolved (ADR-0006).
+    string? JockeyName = null);
