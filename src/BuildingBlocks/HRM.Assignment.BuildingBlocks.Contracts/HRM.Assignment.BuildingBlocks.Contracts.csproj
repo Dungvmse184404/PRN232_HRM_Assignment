@@ -9,6 +9,7 @@
          the RPC (server stub) and the service(s) that call it (client stub). -->
     <Protobuf Include="Grpc\Identity\user_lookup.proto" GrpcServices="Both" />
     <Protobuf Include="Grpc\Horse\horse_lookup.proto" GrpcServices="Both" />
+    <Protobuf Include="Grpc\Racing\race_forecast_data.proto" GrpcServices="Both" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using HRM.Assignment.Racing.API.Common;
+using HRM.Assignment.Racing.API.Grpc;
 using HRM.Assignment.Racing.API.Middleware;
 using HRM.Assignment.Racing.Application;
 using HRM.Assignment.Racing.Application.Common.Abstractions;
@@ -14,6 +15,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// gRPC server: serves RaceForecastData to the Prediction service (AI win-probability input).
+// Hosted on its own HTTP/2 cleartext endpoint - see appsettings.json "Kestrel:Endpoints:Grpc".
+builder.Services.AddGrpc();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -73,6 +78,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGrpcService<RaceForecastDataGrpcService>();
 
 await RacingDbInitializer.InitializeAsync(app.Services);
 

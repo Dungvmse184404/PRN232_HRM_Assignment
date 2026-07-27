@@ -22,6 +22,89 @@ namespace HRM.Assignment.Prediction.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Forecasts.RaceForecast", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTime>("GeneratedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("generated_at");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("PromptVersion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("prompt_version");
+
+                    b.Property<Guid>("RaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("race_id");
+
+                    b.Property<string>("RawResponse")
+                        .HasColumnType("text")
+                        .HasColumnName("raw_response");
+
+                    b.Property<short>("Status")
+                        .HasColumnType("smallint")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaceId")
+                        .HasDatabaseName("ix_race_forecasts_race_id");
+
+                    b.ToTable("race_forecasts", (string)null);
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Forecasts.RaceForecastHorse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("HorseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("horse_id");
+
+                    b.Property<Guid>("RaceForecastId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("race_forecast_id");
+
+                    b.Property<string>("Reasoning")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reasoning");
+
+                    b.Property<decimal>("SuggestedOdds")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("suggested_odds");
+
+                    b.Property<decimal>("WinProbability")
+                        .HasPrecision(6, 4)
+                        .HasColumnType("numeric(6,4)")
+                        .HasColumnName("win_probability");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaceForecastId")
+                        .HasDatabaseName("ix_race_forecast_horses_forecast_id");
+
+                    b.ToTable("race_forecast_horses", (string)null);
+                });
+
             modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Predictions.Prediction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -36,6 +119,11 @@ namespace HRM.Assignment.Prediction.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("locked_at");
 
+                    b.Property<decimal?>("PayoutAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("payout_amount");
+
                     b.Property<Guid>("PredictedWinnerHorseId")
                         .HasColumnType("uuid")
                         .HasColumnName("predicted_winner_horse_id");
@@ -47,6 +135,13 @@ namespace HRM.Assignment.Prediction.Infrastructure.Migrations
                     b.Property<Guid>("SpectatorUserId")
                         .HasColumnType("uuid")
                         .HasColumnName("spectator_user_id");
+
+                    b.Property<decimal>("StakeAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("stake_amount");
 
                     b.Property<short>("Status")
                         .HasColumnType("smallint")
@@ -75,11 +170,28 @@ namespace HRM.Assignment.Prediction.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<decimal>("HouseCutPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("house_cut_percent");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true)
                         .HasColumnName("is_active");
+
+                    b.Property<decimal?>("MaxStake")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("max_stake");
+
+                    b.Property<decimal?>("MinStake")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("min_stake");
 
                     b.Property<DateTime?>("PredictionDeadline")
                         .HasColumnType("timestamp with time zone")
@@ -150,6 +262,100 @@ namespace HRM.Assignment.Prediction.Infrastructure.Migrations
                     b.ToTable("prediction_rewards", (string)null);
                 });
 
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Predictions.SpectatorWallet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Balance")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("balance");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("SpectatorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("spectator_user_id");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpectatorUserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_wallets_spectator");
+
+                    b.ToTable("spectator_wallets", (string)null);
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Predictions.WalletTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("balance_after");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid?>("RelatedPredictionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("related_prediction_id");
+
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wallet_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WalletId")
+                        .HasDatabaseName("ix_wallet_transactions_wallet_id");
+
+                    b.ToTable("wallet_transactions", (string)null);
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Forecasts.RaceForecastHorse", b =>
+                {
+                    b.HasOne("HRM.Assignment.Prediction.Domain.Forecasts.RaceForecast", null)
+                        .WithMany("Horses")
+                        .HasForeignKey("RaceForecastId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Predictions.PredictionReward", b =>
                 {
                     b.HasOne("HRM.Assignment.Prediction.Domain.Predictions.Prediction", null)
@@ -157,6 +363,20 @@ namespace HRM.Assignment.Prediction.Infrastructure.Migrations
                         .HasForeignKey("PredictionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Predictions.WalletTransaction", b =>
+                {
+                    b.HasOne("HRM.Assignment.Prediction.Domain.Predictions.SpectatorWallet", null)
+                        .WithMany()
+                        .HasForeignKey("WalletId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Assignment.Prediction.Domain.Forecasts.RaceForecast", b =>
+                {
+                    b.Navigation("Horses");
                 });
 #pragma warning restore 612, 618
         }

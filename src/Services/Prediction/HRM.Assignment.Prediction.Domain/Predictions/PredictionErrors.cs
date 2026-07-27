@@ -24,4 +24,19 @@ public static class PredictionErrors
 
     public static Error RewardNotFound(Guid id) =>
         new("PredictionReward.NotFound", $"Không tìm thấy phần thưởng dự đoán '{id}'.");
+
+    public static readonly Error WalletNotFound =
+        new("Wallet.NotFound", "Không tìm thấy ví điểm của bạn.");
+
+    public static readonly Error InsufficientBalance =
+        new("Wallet.InsufficientBalance", "Số dư ví không đủ để dự đoán.");
+
+    public static Error StakeBelowMinimum(decimal minStake) =>
+        new("Prediction.StakeBelowMinimum", $"Số điểm dự đoán phải tối thiểu {minStake}.");
+
+    public static Error StakeAboveMaximum(decimal maxStake) =>
+        new("Prediction.StakeAboveMaximum", $"Số điểm dự đoán tối đa cho phép là {maxStake}.");
+
+    public static readonly Error InvalidAdjustmentAmount =
+        new("Wallet.InvalidAdjustmentAmount", "Số điểm điều chỉnh không được bằng 0.");
 }

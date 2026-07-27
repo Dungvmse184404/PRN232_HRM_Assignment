@@ -1,4 +1,5 @@
 using HRM.Assignment.Prediction.Application.Common.Abstractions;
+using HRM.Assignment.Prediction.Domain.Forecasts;
 using HRM.Assignment.Prediction.Domain.Predictions;
 using Microsoft.EntityFrameworkCore;
 using PredictionEntity = HRM.Assignment.Prediction.Domain.Predictions.Prediction;
@@ -12,6 +13,10 @@ public sealed class PredictionDbContext(DbContextOptions<PredictionDbContext> op
     public DbSet<PredictionConfig> PredictionConfigs => Set<PredictionConfig>();
     public DbSet<PredictionEntity> Predictions => Set<PredictionEntity>();
     public DbSet<PredictionReward> PredictionRewards => Set<PredictionReward>();
+    public DbSet<SpectatorWallet> SpectatorWallets => Set<SpectatorWallet>();
+    public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
+    public DbSet<RaceForecast> RaceForecasts => Set<RaceForecast>();
+    public DbSet<RaceForecastHorse> RaceForecastHorses => Set<RaceForecastHorse>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

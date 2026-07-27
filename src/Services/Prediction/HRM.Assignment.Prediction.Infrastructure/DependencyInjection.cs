@@ -1,5 +1,11 @@
+using HRM.Assignment.BuildingBlocks.Contracts.Grpc.Racing;
 using HRM.Assignment.BuildingBlocks.EventBus;
 using HRM.Assignment.Prediction.Application.Common.Abstractions;
+using HRM.Assignment.Prediction.Application.Common.Ai;
+using HRM.Assignment.Prediction.Application.Common.Options;
+using HRM.Assignment.Prediction.Infrastructure.Ai;
+using HRM.Assignment.Prediction.Infrastructure.Grpc;
+using HRM.Assignment.Prediction.Infrastructure.Messaging.Consumers;
 using HRM.Assignment.Prediction.Infrastructure.Persistence;
 using HRM.Assignment.Prediction.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +24,8 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<PredictionDbContext>());
 
+        services.Configure<WalletOptions>(configuration.GetSection(WalletOptions.SectionName));
+
         services.AddScoped<IPredictionRepository, PredictionRepository>();
         services.AddScoped<IPredictionQueries, PredictionQueries>();
 
@@ -27,8 +35,28 @@ public static class DependencyInjection
         services.AddScoped<IPredictionRewardRepository, PredictionRewardRepository>();
         services.AddScoped<IPredictionRewardQueries, PredictionRewardQueries>();
 
-        // Publish-only for now (no consumers on the Prediction side yet).
-        services.AddEventBus(configuration);
+        services.AddScoped<IWalletRepository, WalletRepository>();
+        services.AddScoped<IWalletQueries, WalletQueries>();
+
+        services.AddScoped<IRaceForecastRepository, RaceForecastRepository>();
+
+        services.AddEventBus(configuration, x =>
+        {
+            x.AddConsumer<UserRegisteredConsumer>();
+        });
+
+        // AI win-probability forecast: relay chain over one or more Ollama backends (feed-direct).
+        services.Configure<AiRelayOptions>(configuration.GetSection(AiRelayOptions.SectionName));
+        services.Configure<ForecastOptions>(configuration.GetSection(ForecastOptions.SectionName));
+        services.AddHttpClient(); // IHttpClientFactory - RelayChatClient builds a client per provider.
+        services.AddSingleton<IAiChatTransport, OllamaTransport>();
+        services.AddSingleton<IAiChatTransport, OpenAiTransport>(); // Groq / DeepSeek / OpenRouter…
+        services.AddScoped<IAiChatClient, RelayChatClient>();
+
+        // Synchronous gRPC call to Racing for the forecast input (race field + season/jockey stats).
+        var raceForecastGrpcUrl = configuration["Grpc:RaceForecastDataUrl"] ?? "http://localhost:6002";
+        services.AddGrpcClient<RaceForecastData.RaceForecastDataClient>(o => o.Address = new Uri(raceForecastGrpcUrl));
+        services.AddScoped<IRaceForecastDataClient, GrpcRaceForecastDataClient>();
 
         return services;
     }

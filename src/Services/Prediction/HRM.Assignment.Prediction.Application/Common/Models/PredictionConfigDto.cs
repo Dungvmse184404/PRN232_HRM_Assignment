@@ -8,6 +8,9 @@ public sealed record PredictionConfigDto(
     string RewardTypeName,
     decimal? RewardValue,
     DateTime? PredictionDeadline,
+    decimal? MinStake,
+    decimal? MaxStake,
+    decimal HouseCutPercent,
     bool IsActive,
     Guid CreatedBy,
     DateTime CreatedAtUtc);

@@ -8,5 +8,6 @@ public sealed class SubmitPredictionValidator : AbstractValidator<SubmitPredicti
     {
         RuleFor(x => x.RaceId).NotEmpty();
         RuleFor(x => x.PredictedWinnerHorseId).NotEmpty();
+        RuleFor(x => x.StakeAmount).GreaterThan(0).WithMessage("Số điểm dự đoán phải lớn hơn 0.");
     }
 }

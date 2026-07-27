@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+option csharp_namespace = "HRM.Assignment.BuildingBlocks.Contracts.Grpc.Racing";
+
+package hrm.racing.grpc.v1;
+
+// Server hosted by Racing.API. Lets the Prediction service pull, in ONE call, the full
+// field of a race plus each horse's season history and jockey form, so it can feed the
+// AI win-probability forecast without chatty per-horse round trips (ADR-0006).
+service RaceForecastData {
+  rpc GetRaceForecastData (GetRaceForecastDataRequest) returns (GetRaceForecastDataReply);
+}
+
+message GetRaceForecastDataRequest {
+  string race_id = 1; // Guid.ToString("D")
+}
+
+// One row per horse in the race field. Season stats are scoped to the race's own tournament
+// and computed from Published results only. Names are best-effort (horse via Horse gRPC),
+// callers must tolerate empty strings.
+message HorseForecastInput {
+  string horse_id = 1;       // Guid.ToString("D")
+  string horse_name = 2;
+  string jockey_id = 3;      // Guid.ToString("D"), empty if none assigned
+  string jockey_name = 4;
+  int32  lane_no = 5;        // 0 if unassigned
+  int32  season_races = 6;
+  int32  season_wins = 7;
+  int32  season_top3 = 8;
+  int32  season_points = 9;
+  double jockey_win_rate = 10; // 0..1
+  double jockey_avg_rank = 11; // average finish position, 0 if no data
+}
+
+message GetRaceForecastDataReply {
+  bool   found = 1;          // false if race id does not exist
+  string race_id = 2;
+  string race_name = 3;
+  string track_name = 4;
+  int32  distance_m = 5;
+  string scheduled_start = 6; // ISO-8601 UTC
+  repeated HorseForecastInput horses = 7;
+}

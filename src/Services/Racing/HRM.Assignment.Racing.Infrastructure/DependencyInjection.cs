@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IResultRepository, ResultRepository>();
         services.AddScoped<IResultQueries, ResultQueries>();
 
+        services.AddScoped<IRaceForecastQueries, RaceForecastQueries>();
+
         // Synchronous gRPC calls for cross-service read enrichment (ADR-0006).
         var horseGrpcUrl = configuration["Grpc:HorseLookupUrl"] ?? "http://localhost:6003";
         services.AddGrpcClient<HorseLookup.HorseLookupClient>(o => o.Address = new Uri(horseGrpcUrl));

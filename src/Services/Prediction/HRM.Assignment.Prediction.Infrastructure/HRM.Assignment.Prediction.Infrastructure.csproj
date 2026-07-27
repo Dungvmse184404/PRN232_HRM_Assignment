@@ -11,9 +11,11 @@
   <ItemGroup>
     <ProjectReference Include="..\HRM.Assignment.Prediction.Application\HRM.Assignment.Prediction.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.EventBus\HRM.Assignment.BuildingBlocks.EventBus.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\HRM.Assignment.BuildingBlocks.Contracts\HRM.Assignment.BuildingBlocks.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.Net.ClientFactory" Version="2.66.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

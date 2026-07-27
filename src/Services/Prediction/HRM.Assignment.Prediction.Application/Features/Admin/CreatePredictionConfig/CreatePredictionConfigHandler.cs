@@ -11,6 +11,9 @@ internal sealed class CreatePredictionConfigHandler(
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : ICommandHandler<CreatePredictionConfigCommand, PredictionConfigDto>
 {
+    /// <summary>House cut mặc định khi Admin không truyền (mục 11.2, PREDICTION_BETTING_PLAN.md).</summary>
+    public const decimal DefaultHouseCutPercent = 0.07m;
+
     public async Task<Result<PredictionConfigDto>> Handle(
         CreatePredictionConfigCommand command, CancellationToken cancellationToken)
     {
@@ -20,9 +23,12 @@ internal sealed class CreatePredictionConfigHandler(
         if (await configs.HasActiveForRaceAsync(command.RaceId, cancellationToken))
             return Result.Failure<PredictionConfigDto>(PredictionErrors.ConfigAlreadyActive);
 
+        var houseCutPercent = command.HouseCutPercent ?? DefaultHouseCutPercent;
+
         var config = PredictionConfig.Create(
             command.RaceId, command.Rules, command.RewardType,
-            command.RewardValue, command.PredictionDeadline, adminUserId);
+            command.RewardValue, command.PredictionDeadline,
+            command.MinStake, command.MaxStake, houseCutPercent, adminUserId);
 
         configs.Add(config);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -32,5 +38,6 @@ internal sealed class CreatePredictionConfigHandler(
 
     internal static PredictionConfigDto MapToDto(PredictionConfig c) => new(
         c.Id, c.RaceId, c.Rules, (short)c.RewardType, c.RewardType.ToString(),
-        c.RewardValue, c.PredictionDeadline, c.IsActive, c.CreatedBy, c.CreatedAtUtc);
+        c.RewardValue, c.PredictionDeadline, c.MinStake, c.MaxStake, c.HouseCutPercent,
+        c.IsActive, c.CreatedBy, c.CreatedAtUtc);
 }

@@ -6,4 +6,8 @@ public sealed record GradeRacePredictionsResultDto(
     int TotalPredictions,
     int CorrectCount,
     int WrongCount,
-    int RewardCreatedCount);
+    int RefundedCount,
+    int RewardCreatedCount,
+    decimal TotalPool,
+    decimal HouseCut,
+    decimal DistributablePool);

@@ -14,4 +14,11 @@ public interface IPredictionQueries
     /// <summary>"Xem ngựa đã đặt cược" - số dự đoán theo từng ngựa cho 1 cuộc đua.</summary>
     Task<RaceHorseBetsSummaryDto> GetRaceHorseBetsAsync(
         Guid raceId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Đếm + tổng stake các cược Status==Submitted (chưa chấm/chưa hoàn) của 1 race - dùng cho
+    /// popup "sẽ hoàn X tiền cho Y người" khi Admin hủy race, và phát hiện cược chưa hoàn sau hủy.
+    /// </summary>
+    Task<PendingBetsSummaryDto> GetPendingBetsSummaryAsync(
+        Guid raceId, CancellationToken cancellationToken = default);
 }

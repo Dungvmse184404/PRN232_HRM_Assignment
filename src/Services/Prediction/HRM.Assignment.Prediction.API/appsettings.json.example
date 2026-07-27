@@ -20,5 +20,60 @@
     "Issuer": "HRM.Identity",
     "Audience": "HRM.Clients",
     "SecretKey": "CHANGE_ME_local_dev_secret_at_least_32_chars_long_please"
+  },
+  "Wallet": {
+    "InitialBalance": 1000
+  },
+  "//grpc": "Racing's RaceForecastData gRPC endpoint - feeds the AI win-probability forecast.",
+  "Grpc": {
+    "RaceForecastDataUrl": "http://localhost:6002"
+  },
+  "//ai": "Relay chain (thứ tự = ưu tiên, rớt dần khi provider trước lỗi). Ưu tiên Ollama local → ngrok (remote Ollama) → (tùy chọn) Groq cloud. Type Ollama=/api/chat; OpenAiCompatible=Groq/DeepSeek (Bearer ApiKey, KHÔNG commit).",
+  "Ai": {
+    "Relay": {
+      "Providers": [
+        {
+          "Name": "ollama-local",
+          "Type": "Ollama",
+          "Enabled": true,
+          "BaseUrl": "http://localhost:11434",
+          "ChatPath": "/api/chat",
+          "Model": "qwen3.5:latest",
+          "NumCtx": 8192,
+          "TimeoutSeconds": 90
+        },
+        {
+          "Name": "ollama-ngrok",
+          "Type": "Ollama",
+          "Enabled": true,
+          "BaseUrl": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app",
+          "ChatPath": "/api/chat",
+          "Model": "qwen3.5:latest",
+          "NumCtx": 8192,
+          "TimeoutSeconds": 120
+        },
+        {
+          "Name": "groq",
+          "Type": "OpenAiCompatible",
+          "Enabled": false,
+          "BaseUrl": "https://api.groq.com",
+          "ChatPath": "/openai/v1/chat/completions",
+          "ApiKey": "CHANGE_ME_groq_api_key_gsk_...",
+          "ApiKeyHeader": "Authorization",
+          "Model": "llama-3.1-8b-instant",
+          "TimeoutSeconds": 60
+        }
+      ]
+    }
+  },
+  "//forecast": "Temperature thấp = ổn định hơn. Think=false để model nhỏ không chôn JSON trong thinking. JsonMode nên để true.",
+  "Forecast": {
+    "CacheTtlMinutes": 15,
+    "OddsMargin": 0.1,
+    "PromptVersion": "v1",
+    "DefaultModel": "llama-3.1-8b-instant",
+    "Temperature": 0.2,
+    "Think": false,
+    "JsonMode": true
   }
 }

@@ -16,6 +16,14 @@
     "Audience": "hrm.clients",
     "SecretKey": "CHANGE_ME_must_be_identical_to_the_Identity_service_secret"
   },
+  "//kestrel": "Racing hosts a gRPC server (RaceForecastData) for Prediction on its own HTTP/2 port.",
+  "Kestrel": {
+    "Endpoints": {
+      "Http": { "Url": "http://localhost:5002", "Protocols": "Http1" },
+      "Https": { "Url": "https://localhost:7002", "Protocols": "Http1" },
+      "Grpc": { "Url": "http://localhost:6002", "Protocols": "Http2" }
+    }
+  },
   "Grpc": {
     "HorseLookupUrl": "http://localhost:6003",
     "IdentityUserLookupUrl": "http://localhost:6001"

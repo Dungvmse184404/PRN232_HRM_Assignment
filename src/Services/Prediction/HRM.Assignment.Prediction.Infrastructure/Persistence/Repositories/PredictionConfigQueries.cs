@@ -15,6 +15,7 @@ internal sealed class PredictionConfigQueries(PredictionDbContext context) : IPr
 
         return configs.Select(c => new PredictionConfigDto(
             c.Id, c.RaceId, c.Rules, (short)c.RewardType, c.RewardType.ToString(),
-            c.RewardValue, c.PredictionDeadline, c.IsActive, c.CreatedBy, c.CreatedAtUtc)).ToList();
+            c.RewardValue, c.PredictionDeadline, c.MinStake, c.MaxStake, c.HouseCutPercent,
+            c.IsActive, c.CreatedBy, c.CreatedAtUtc)).ToList();
     }
 }
