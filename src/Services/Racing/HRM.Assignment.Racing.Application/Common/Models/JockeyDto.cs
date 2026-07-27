@@ -14,11 +14,17 @@ public sealed record JockeyDto(
     string StatusName,
     int TotalRaces,
     int TotalWins,
-    DateTime CreatedAtUtc)
+    DateTime CreatedAtUtc,
+    string? Email,
+    string? Phone)
 {
-    public static JockeyDto FromJockey(Jockey j) => new(
-        j.Id, j.UserId, j.FullName, j.LicenseNo,
+    public static JockeyDto FromJockey(
+        Jockey j,
+        string? email = null,
+        string? fullName = null) => new(
+        j.Id, j.UserId, fullName ?? j.FullName, j.LicenseNo,
         j.ExperienceYears, j.WeightKg,
         (short)j.Status, j.Status.ToString(),
-        j.TotalRaces, j.TotalWins, j.CreatedAtUtc);
+        j.TotalRaces, j.TotalWins, j.CreatedAtUtc,
+        email, null);
 }

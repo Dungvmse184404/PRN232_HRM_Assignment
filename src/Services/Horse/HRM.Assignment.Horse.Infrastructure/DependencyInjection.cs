@@ -7,6 +7,7 @@ using HRM.Assignment.Horse.Infrastructure.Grpc;
 using HRM.Assignment.Horse.Infrastructure.Messaging.Consumers;
 using HRM.Assignment.Horse.Infrastructure.Persistence;
 using HRM.Assignment.Horse.Infrastructure.Persistence.Repositories;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +31,8 @@ public static class DependencyInjection
         services.AddScoped<IHorseRepository, HorseRepository>();
         services.AddScoped<IHorseQueries, HorseQueries>();
 
-        services.AddEventBus(configuration, x => x.AddConsumer<UserRegisteredConsumer>());
+        services.AddEventBus(configuration, x =>
+            x.AddConsumer<UserRegisteredConsumer, HorseUserRegisteredConsumerDefinition>());
 
         // Synchronous gRPC call to Identity - see BuildingBlocks.Contracts/Grpc/Identity/user_lookup.proto.
         var identityGrpcUrl = configuration["Grpc:IdentityUserLookupUrl"] ?? "http://localhost:6001";
@@ -38,5 +40,14 @@ public static class DependencyInjection
         services.AddScoped<IUserLookupClient, GrpcUserLookupClient>();
 
         return services;
+    }
+}
+
+internal sealed class HorseUserRegisteredConsumerDefinition
+    : ConsumerDefinition<UserRegisteredConsumer>
+{
+    public HorseUserRegisteredConsumerDefinition()
+    {
+        EndpointName = "horse-user-registered";
     }
 }

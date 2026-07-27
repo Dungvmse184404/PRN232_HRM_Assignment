@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
 
-internal sealed class JockeyQueries(RacingDbContext context) : IJockeyQueries
+internal sealed class JockeyQueries(
+    RacingDbContext context,
+    IUserLookupClient userLookup) : IJockeyQueries
 {
     public async Task<PagedResult<JockeyDto>> GetJockeysAsync(
         string? search,
@@ -31,7 +33,13 @@ internal sealed class JockeyQueries(RacingDbContext context) : IJockeyQueries
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        var items = jockeys.Select(JockeyDto.FromJockey).ToList();
+        var users = await userLookup.GetUsersByIdsAsync(
+            jockeys.Select(j => j.UserId).ToArray(), cancellationToken);
+        var items = jockeys.Select(j =>
+        {
+            users.TryGetValue(j.UserId, out var user);
+            return JockeyDto.FromJockey(j, user?.Email, user?.FullName);
+        }).ToList();
         return PagedResult<JockeyDto>.Create(items, pageNumber, pageSize, totalCount);
     }
 
