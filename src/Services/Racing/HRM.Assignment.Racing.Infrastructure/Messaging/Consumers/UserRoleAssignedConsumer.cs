@@ -14,6 +14,7 @@ namespace HRM.Assignment.Racing.Infrastructure.Messaging.Consumers;
 /// </summary>
 public sealed class UserRoleAssignedConsumer(
     IJockeyRepository jockeys,
+    IUserLookupClient userLookup,
     IUnitOfWork unitOfWork,
     ILogger<UserRoleAssignedConsumer> logger) : IConsumer<UserRoleAssignedIntegrationEvent>
 {
@@ -31,7 +32,11 @@ public sealed class UserRoleAssignedConsumer(
 
         // Không có fullName trong event này - cần gọi REST/gRPC tới Identity
         // Tạm thời tạo với fullName rỗng sẽ được cập nhật sau
-        var jockey = Jockey.Create(m.UserId, "(chờ cập nhật)");
+        var users = await userLookup.GetUsersByIdsAsync([m.UserId], context.CancellationToken);
+        var fullName = users.TryGetValue(m.UserId, out var user)
+            ? user.FullName
+            : "(chờ cập nhật)";
+        var jockey = Jockey.Create(m.UserId, fullName);
         jockeys.Add(jockey);
         await unitOfWork.SaveChangesAsync();
 

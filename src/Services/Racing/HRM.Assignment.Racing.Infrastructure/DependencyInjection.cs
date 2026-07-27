@@ -6,6 +6,7 @@ using HRM.Assignment.Racing.Infrastructure.Grpc;
 using HRM.Assignment.Racing.Infrastructure.Messaging.Consumers;
 using HRM.Assignment.Racing.Infrastructure.Persistence;
 using HRM.Assignment.Racing.Infrastructure.Persistence.Repositories;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,8 +27,8 @@ public static class DependencyInjection
         {
             x.AddConsumer<HorseRegisteredConsumer>();
             x.AddConsumer<HorseDeletedConsumer>();
-            x.AddConsumer<UserRegisteredConsumer>();
-            x.AddConsumer<UserRoleAssignedConsumer>();
+            x.AddConsumer<UserRegisteredConsumer, RacingUserRegisteredConsumerDefinition>();
+            x.AddConsumer<UserRoleAssignedConsumer, RacingUserRoleAssignedConsumerDefinition>();
         });
 
         services.AddScoped<ITournamentRepository, TournamentRepository>();
@@ -63,5 +64,23 @@ public static class DependencyInjection
         services.AddScoped<IUserLookupClient, GrpcUserLookupClient>();
 
         return services;
+    }
+}
+
+internal sealed class RacingUserRegisteredConsumerDefinition
+    : ConsumerDefinition<UserRegisteredConsumer>
+{
+    public RacingUserRegisteredConsumerDefinition()
+    {
+        EndpointName = "racing-user-registered";
+    }
+}
+
+internal sealed class RacingUserRoleAssignedConsumerDefinition
+    : ConsumerDefinition<UserRoleAssignedConsumer>
+{
+    public RacingUserRoleAssignedConsumerDefinition()
+    {
+        EndpointName = "racing-user-role-assigned";
     }
 }
